@@ -729,3 +729,19 @@ legend { font-weight: 650; font-size: .9rem; margin-bottom: 8px; color: var(--te
 .ringkasan { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .ringkasan span { font-size: .8rem; font-weight: 650; color: var(--teks-2); background: #fff; border: 1px solid var(--garis-2); padding: 6px 12px; border-radius: 20px; }
 .ringkasan b { color: var(--teks); }
+
+/* ---------- Data kampus ---------- */
+.tab-data { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--garis); }
+.tab-data::-webkit-scrollbar { display: none; }
+.tab-data button { display: inline-flex; align-items: center; gap: 8px; padding: 11px 14px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-weight: 700; font-size: .9rem; color: var(--redup); cursor: pointer; white-space: nowrap; }
+.tab-data button svg { width: 17px; height: 17px; }
+.tab-data button em { font-style: normal; font-size: .72rem; padding: 1px 8px; border-radius: 10px; background: var(--latar); color: var(--redup); }
+.tab-data button:hover { color: var(--teks); }
+.tab-data button.aktif { color: var(--hijau-tua); border-bottom-color: var(--hijau-tua); }
+.tab-data button.aktif em { background: var(--hijau-muda); color: var(--hijau-tua); }
+.teks-utama { color: var(--teks); }
+.potong { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 640px; }
+.tombol-ikon.bahaya:hover { background: var(--merah-muda); color: var(--merah); }
+.tombol-ikon:disabled { opacity: .4; cursor: not-allowed; }
+.judul-halaman { flex-wrap: wrap; }
+.dialog label.penuh, .dialog .sakelar.penuh { grid-column: 1 / -1; }
