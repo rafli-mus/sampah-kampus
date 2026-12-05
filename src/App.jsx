@@ -1,13 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
-import { House, Inbox, ChartColumn, UserRound, ScanLine, Scale, CalendarDays } from 'lucide-react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ambilProfil, profilLokal } from './auth';
 import { supabase, ADA_SERVER } from './supabase';
 import { aktifkanSinkronOtomatis } from './sinkron';
 import { STAF, PENGELOLA } from './konstanta';
 import { tutupSplash } from './splash';
-import StatusSinkron from './components/StatusSinkron';
-import Logo from './components/Logo';
+import Kerangka from './components/Kerangka';
 import { SkeletonDashboard } from './components/Skeleton';
 import Masuk from './pages/Masuk';
 import Beranda, { Info } from './pages/Beranda';
@@ -20,6 +18,8 @@ import Pengaturan from './pages/Pengaturan';
 
 // Dashboard (grafik + peta) dimuat terpisah agar halaman lain lebih ringan
 const Dashboard = lazy(() => import('./pages/Dashboard'));
+const DataKampus = lazy(() => import('./pages/DataKampus'));
+const Pengguna = lazy(() => import('./pages/Pengguna'));
 
 export default function App() {
   const [profil, setProfil] = useState(profilLokal);
@@ -51,7 +51,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Kerangka profil={profil} setProfil={setProfil} />
+      <Rute profil={profil} setProfil={setProfil} />
     </BrowserRouter>
   );
 }
@@ -66,50 +66,31 @@ function KonfigurasiKurang() {
   );
 }
 
-function Kerangka({ profil, setProfil }) {
+function Rute({ profil, setProfil }) {
   const lokasi = useLocation();
   const staf = STAF.includes(profil.peran);
   const pengelola = PENGELOLA.includes(profil.peran);
+  const admin = profil.peran === 'admin';
   const halaman = (El) => <El profil={profil} />;
 
   useEffect(() => { window.scrollTo(0, 0); }, [lokasi.pathname]);
 
   return (
-    <>
-      <header className="atas">
-        <NavLink to="/" className="merek" aria-label="Beranda Sampah Kampus UIMSYA">
-          <Logo ukuran={36} alt="" />
-          <span><b>Sampah Kampus</b><small>UIMSYA Blokagung</small></span>
-        </NavLink>
-        <StatusSinkron />
-      </header>
-      <main key={lokasi.pathname} className="masuk-halaman">
-        <Routes location={lokasi}>
-          <Route path="/" element={halaman(Beranda)} />
-          <Route path="/lapor" element={halaman(Lapor)} />
-          <Route path="/laporan" element={halaman(Laporan)} />
-          <Route path="/info" element={halaman(Info)} />
-          {staf && <Route path="/inspeksi" element={halaman(Inspeksi)} />}
-          {staf && <Route path="/timbulan" element={halaman(Timbulan)} />}
-          {staf && <Route path="/survei" element={halaman(Survei)} />}
-          {pengelola && <Route path="/dashboard" element={<Suspense fallback={<SkeletonDashboard />}><Dashboard /></Suspense>} />}
-          <Route path="/pengaturan" element={<Pengaturan profil={profil} onUbah={setProfil} onKeluar={() => setProfil(null)} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <nav className="navigasi" aria-label="Navigasi utama">
-        <NavLink to="/" end><House /><span>Beranda</span></NavLink>
-        <NavLink to="/laporan"><Inbox /><span>Laporan</span></NavLink>
-        <NavLink to={staf ? '/inspeksi' : '/lapor'} className="tombol-pindai" aria-label={staf ? 'Pindai untuk inspeksi' : 'Pindai untuk lapor'}>
-          <span className="lingkar"><ScanLine /></span><span>{staf ? 'Inspeksi' : 'Lapor'}</span>
-        </NavLink>
-        {pengelola
-          ? <NavLink to="/dashboard"><ChartColumn /><span>Dashboard</span></NavLink>
-          : staf
-            ? <NavLink to="/timbulan"><Scale /><span>Timbulan</span></NavLink>
-            : <NavLink to="/info"><CalendarDays /><span>Info</span></NavLink>}
-        <NavLink to="/pengaturan"><UserRound /><span>Akun</span></NavLink>
-      </nav>
-    </>
+    <Kerangka profil={profil}>
+      <Routes location={lokasi}>
+        <Route path="/" element={halaman(Beranda)} />
+        <Route path="/lapor" element={halaman(Lapor)} />
+        <Route path="/laporan" element={halaman(Laporan)} />
+        <Route path="/info" element={halaman(Info)} />
+        {staf && <Route path="/inspeksi" element={halaman(Inspeksi)} />}
+        {staf && <Route path="/timbulan" element={halaman(Timbulan)} />}
+        {staf && <Route path="/survei" element={halaman(Survei)} />}
+        {pengelola && <Route path="/dashboard" element={<Suspense fallback={<SkeletonDashboard />}><Dashboard /></Suspense>} />}
+        {pengelola && <Route path="/data" element={<Suspense fallback={<SkeletonDashboard />}><DataKampus /></Suspense>} />}
+        {admin && <Route path="/pengguna" element={<Suspense fallback={<SkeletonDashboard />}><Pengguna profil={profil} /></Suspense>} />}
+        <Route path="/pengaturan" element={<Pengaturan profil={profil} onUbah={setProfil} onKeluar={() => setProfil(null)} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Kerangka>
   );
 }

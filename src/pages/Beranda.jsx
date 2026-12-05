@@ -8,7 +8,6 @@ import { db } from '../db';
 import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
 import { buatPengumuman } from '../data';
 import { useStatusSinkron } from '../components/StatusSinkron';
-import TombolPasang from '../components/TombolPasang';
 import JudulHalaman from '../components/JudulHalaman';
 import Kosong from '../components/Kosong';
 import KakiMerek from '../components/KakiMerek';
@@ -89,7 +88,6 @@ export default function Beranda({ profil }) {
 
       <Jadwal />
       <Pengumuman pengelola={pengelola} />
-      <TombolPasang />
       <KakiMerek />
     </div>
   );
