@@ -25,8 +25,9 @@ Aplikasi ini dipakai kampus besar (UIMSYA). Tampilan sekarang dirancang untuk HP
     status aktif). Tambah akun (email + nama + peran), ubah peran, nonaktifkan/aktifkan.
   - **Data kampus**: kelola lokasi, tempat sampah (termasuk kode QR), jadwal angkut,
     dan pengumuman (tambah, ubah, hapus lunak lewat `deleted_at`).
-- Halaman masuk: tombol "Masuk dengan Google" (utama) dan "Masuk dengan kode email"
-  (kode 6 digit via OTP Supabase) untuk yang tidak memakai Google. Tanpa kata sandi.
+- Halaman masuk: tombol "Masuk dengan Google" (utama), "Masuk dengan kode email"
+  (kode 6 digit via OTP Supabase), dan tautan kecil "Masuk dengan kata sandi" untuk akun
+  yang punya sandi (akun admin awal). Tidak ada pendaftaran dengan kata sandi.
 - Ganti email di halaman Akun: isi email baru -> kode dikirim ke email baru ->
   masukkan kode -> email berganti.
 
@@ -35,7 +36,7 @@ Aplikasi ini dipakai kampus besar (UIMSYA). Tampilan sekarang dirancang untuk HP
 - Tidak mengubah alur offline, sinkron, pemindai QR, atau logika dashboard yang ada,
   selain tampilannya.
 - Tidak membatasi domain email (bukan hanya `@uimsya.ac.id`).
-- Tidak ada pendaftaran dengan kata sandi.
+- Tidak ada pendaftaran dengan kata sandi (masuk dengan sandi tetap ada untuk admin awal).
 
 ## Anti-sasaran (gagal walau "jalan")
 
@@ -73,6 +74,7 @@ Pemilik memilih pendekatan 1, ditambah login Google dan email asli (domain bebas
 - Login Google; nama dari akun Google.
 - Email wajib asli dan terbukti (Google atau kode email), domain bebas.
 - Ganti email admin memakai kode ke email baru.
+- Admin awal memakai email acak + kata sandi, lalu admin mengganti email sendiri.
 
 ## Rancangan
 
@@ -90,9 +92,10 @@ Pemilik memilih pendekatan 1, ditambah login Google dan email asli (domain bebas
   `supabase.auth.verifyOtp({ email: baru, token, type: 'email_change' })`.
   Syarat di Supabase: **Secure email change** dimatikan (kode hanya ke email baru) dan
   template "Change Email Address" memuat `{{ .Token }}`. Berlaku untuk semua peran, bukan hanya admin.
-- Admin pertama (keputusan builder, bisa dikoreksi): pemilik masuk dengan Google, lalu
-  menjalankan satu baris SQL yang sudah disiapkan untuk menjadikan akunnya admin.
-  Ini menggantikan "akun acak", karena email sekarang wajib asli.
+- Admin pertama (keputusan pemilik): akun dengan email acak + kata sandi, dibuat lewat
+  Supabase **Authentication > Add user** (Auto Confirm), lalu dijadikan admin dengan satu
+  baris SQL. Setelah masuk, admin mengganti email ke email aslinya lewat kode verifikasi.
+  Email acak ini satu-satunya pengecualian aturan "email asli".
 
 ### Edge Function `kelola-pengguna`
 
@@ -136,4 +139,5 @@ Pemilik memilih pendekatan 1, ditambah login Google dan email asli (domain bebas
 2. Deploy Edge Function `kelola-pengguna` lewat dashboard.
 3. Aktifkan provider Google (Client ID + Secret dari Google Cloud Console).
 4. Pasang SMTP (Resend/Gmail), matikan Secure email change, sesuaikan template email.
-5. Masuk dengan Google, jalankan SQL penjadian admin.
+5. Buat akun admin awal (email acak + sandi, Auto Confirm), jalankan SQL penjadian admin,
+   masuk, lalu ganti email ke email asli.
