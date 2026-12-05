@@ -7,10 +7,18 @@ import { muatDashboard, unduhCSV } from '../data';
 import { LABEL } from '../konstanta';
 import { MODE_DEMO } from '../supabase';
 import { SkeletonDashboard } from '../components/Skeleton';
+import JudulHalaman from '../components/JudulHalaman';
+import {
+  ChartColumn, RefreshCw, Building2, Trash2, CircleCheck, Recycle, Tag, Gauge, Inbox, Hourglass, Timer,
+  ClipboardCheck, Scale, Map as IkonPeta, Download, FileSpreadsheet, Trophy, Info, TriangleAlert
+} from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 ChartJS.defaults.font.family = "'Plus Jakarta Sans Variable', system-ui, sans-serif";
-ChartJS.defaults.color = '#5f6b62';
+ChartJS.defaults.color = '#5f6b65';
+ChartJS.defaults.plugins.tooltip.backgroundColor = '#10201a';
+ChartJS.defaults.plugins.tooltip.padding = 10;
+ChartJS.defaults.plugins.tooltip.cornerRadius = 10;
 
 // Palet kategori (urutan tetap) dan palet status — sudah divalidasi untuk buta warna.
 const WARNA_KATEGORI = {
@@ -41,9 +49,9 @@ export default function Dashboard() {
 
   const h = useMemo(() => d && hitung(d, rentang), [d, rentang]);
 
-  if (galat) return <div className="kartu"><p className="peringatan">Gagal memuat dashboard: {galat}</p>
+  if (galat) return <div className="kartu"><p className="peringatan"><TriangleAlert /><span>Gagal memuat dashboard: {galat}</span></p>
     <p className="redup">{navigator.onLine ? '' : 'Dashboard membutuhkan internet.'}</p>
-    <button className="tombol" onClick={muat}>Coba lagi</button></div>;
+    <button className="tombol" onClick={muat}><RefreshCw /> Coba lagi</button></div>;
   if (!h) return <SkeletonDashboard />;
 
   const opsiBar = (judulY, tumpuk = false, horizontal = false) => ({
@@ -52,34 +60,38 @@ export default function Dashboard() {
     interaction: { mode: tumpuk ? 'index' : 'nearest', intersect: !tumpuk },
     plugins: { legend: { display: tumpuk, position: 'bottom', labels: { boxWidth: 12, boxHeight: 12 } } },
     scales: {
-      x: { stacked: tumpuk, grid: { display: horizontal, color: '#eef1ee' }, title: { display: horizontal, text: judulY } },
-      y: { stacked: tumpuk, beginAtZero: true, grid: { display: !horizontal, color: '#eef1ee' }, title: { display: !horizontal, text: judulY } }
+      x: { stacked: tumpuk, border: { display: false }, grid: { display: horizontal, color: '#edf1ee' }, title: { display: horizontal, text: judulY } },
+      y: { stacked: tumpuk, beginAtZero: true, border: { display: false }, grid: { display: !horizontal, color: '#edf1ee' }, title: { display: !horizontal, text: judulY } }
     }
   });
 
   return (
     <div>
-      <div className="kepala-dashboard">
-        <h1>Dashboard</h1>
-        <button className="tombol sekunder kecil" onClick={muat}>Muat ulang</button>
-      </div>
-      {MODE_DEMO && <p className="info kecil">Mode demo: angka di bawah berasal dari data contoh.</p>}
+      <JudulHalaman Ikon={ChartColumn} judul="Dashboard" ket="Ringkasan kondisi sampah kampus UIMSYA">
+        <button className="tombol garis kecil" onClick={muat} aria-label="Muat ulang"><RefreshCw /></button>
+      </JudulHalaman>
+      {MODE_DEMO && <p className="info kecil"><Info /><span>Mode demo: angka di bawah berasal dari data contoh.</span></p>}
 
+      <div className="judul-bagian"><h2>Sarana</h2></div>
       <div className="grid-angka">
-        <Angka nilai={h.jumlahLokasi} label="Lokasi terdata" />
-        <Angka nilai={h.jumlahTempat} label="Tempat sampah" />
-        <Angka nilai={h.pctAda + '%'} label="Lokasi punya tempat sampah" />
-        <Angka nilai={h.pctTerpilah + '%'} label="Lokasi terpilah" />
-        <Angka nilai={h.pctBerlabel + '%'} label="Lokasi berlabel" />
-        <Angka nilai={h.penuh} label="Unit hampir penuh (≥80%)" status={h.penuh ? 'perhatian' : null} />
-        <Angka nilai={h.lap.baru} label="Laporan baru" status={h.lap.baru ? 'serius' : null} />
-        <Angka nilai={h.lap.diproses} label="Laporan diproses" />
-        <Angka nilai={h.lap.selesai} label="Laporan selesai" />
-        <Angka nilai={h.rataJam === null ? '-' : h.rataJam < 48 ? h.rataJam + ' jam' : Math.round(h.rataJam / 24) + ' hari'} label="Rata-rata penanganan" />
+        <Angka Ikon={Building2} warna="hijau" nilai={h.jumlahLokasi} label="Lokasi terdata" />
+        <Angka Ikon={Trash2} warna="hijau" nilai={h.jumlahTempat} label="Tempat sampah" />
+        <Angka Ikon={CircleCheck} warna="biru" nilai={h.pctAda + '%'} persen={h.pctAda} label="Lokasi punya tempat sampah" />
+        <Angka Ikon={Recycle} warna="biru" nilai={h.pctTerpilah + '%'} persen={h.pctTerpilah} label="Lokasi terpilah" />
+        <Angka Ikon={Tag} warna="biru" nilai={h.pctBerlabel + '%'} persen={h.pctBerlabel} label="Lokasi berlabel" />
+        <Angka Ikon={Gauge} warna="emas" nilai={h.penuh} label="Unit hampir penuh (≥80%)" status={h.penuh ? 'perhatian' : null} />
+      </div>
+
+      <div className="judul-bagian"><h2>Laporan warga</h2></div>
+      <div className="grid-angka">
+        <Angka Ikon={Inbox} warna="merah" nilai={h.lap.baru} label="Laporan baru" status={h.lap.baru ? 'serius' : null} />
+        <Angka Ikon={Hourglass} warna="emas" nilai={h.lap.diproses} label="Sedang diproses" />
+        <Angka Ikon={CircleCheck} warna="hijau" nilai={h.lap.selesai} label="Selesai" />
+        <Angka Ikon={Timer} warna="toska" nilai={h.rataJam === null ? '-' : h.rataJam < 48 ? h.rataJam + ' jam' : Math.round(h.rataJam / 24) + ' hari'} label="Rata-rata penanganan" />
       </div>
 
       <section className="kartu">
-        <h2>Kondisi tempat sampah <span className="redup kecil">(inspeksi terakhir tiap unit)</span></h2>
+        <div className="kepala-kartu"><ClipboardCheck /><h2>Kondisi tempat sampah</h2><small>Inspeksi terakhir</small></div>
         <div className="grafik pendek">
           <Bar data={{
             labels: h.kondisi.map(([k]) => LABEL.kondisi[k]),
@@ -89,13 +101,13 @@ export default function Dashboard() {
             }]
           }} options={opsiBar('Jumlah unit', false, true)} />
         </div>
-        <p className="kecil redup">{h.belumDiinspeksi} unit belum pernah diinspeksi · {h.salahPilah} unit terakhir ditemukan salah pilah.</p>
+        <p className="catatan-grafik">{h.belumDiinspeksi} unit belum pernah diinspeksi · {h.salahPilah} unit terakhir ditemukan salah pilah.</p>
       </section>
 
       <section className="kartu">
-        <div className="baris-judul">
-          <h2>Timbulan sampah per minggu</h2>
-          <select value={rentang} onChange={(e) => setRentang(Number(e.target.value))} className="kecil">
+        <div className="kepala-kartu">
+          <Scale /><h2>Timbulan per minggu</h2>
+          <select value={rentang} onChange={(e) => setRentang(Number(e.target.value))} className="kecil" aria-label="Rentang waktu" style={{ width: 'auto', padding: '7px 32px 7px 10px', backgroundPosition: 'right 8px center' }}>
             <option value={4}>4 minggu</option><option value={8}>8 minggu</option><option value={26}>6 bulan</option>
           </select>
         </div>
@@ -108,24 +120,24 @@ export default function Dashboard() {
             }))
           }} options={opsiBar('kg', true)} />
         </div>
-        <p className="kecil redup">
-          Total {h.totalKg.toFixed(0)} kg ·
+        <p className="catatan-grafik">
+          <b style={{ color: 'var(--teks)' }}>Total {h.totalKg.toFixed(0)} kg</b> ·
           {' '}{h.komposisi.map(([k, kg]) => `${LABEL.kategori[k]} ${pct(kg, h.totalKg)}%`).join(' · ')}
         </p>
       </section>
 
       <section className="kartu">
-        <h2>Lokasi dengan sampah terbanyak <span className="redup kecil">({rentang} minggu)</span></h2>
+        <div className="kepala-kartu"><Trophy /><h2>Lokasi sampah terbanyak</h2><small>{rentang} minggu</small></div>
         <div className="grafik" style={{ height: 40 + h.peringkat.length * 30 }}>
           <Bar data={{
             labels: h.peringkat.map(([n]) => n),
-            datasets: [{ label: 'Berat (kg)', data: h.peringkat.map(([, kg]) => +kg.toFixed(1)), backgroundColor: '#257de0', borderRadius: 4, barThickness: 18 }]
+            datasets: [{ label: 'Berat (kg)', data: h.peringkat.map(([, kg]) => +kg.toFixed(1)), backgroundColor: '#0d8a43', borderRadius: 6, barThickness: 18 }]
           }} options={opsiBar('kg', false, true)} />
         </div>
       </section>
 
       <section className="kartu">
-        <h2>Peta kondisi</h2>
+        <div className="kepala-kartu"><IkonPeta /><h2>Peta kondisi</h2></div>
         {h.titik.length ? (
           <>
             <MapContainer bounds={h.batasPeta} className="peta" scrollWheelZoom={false}>
@@ -153,23 +165,34 @@ export default function Dashboard() {
       </section>
 
       <section className="kartu">
-        <h2>Ekspor data (CSV / Excel)</h2>
+        <div className="kepala-kartu"><Download /><h2>Ekspor data</h2><small>CSV · bisa dibuka di Excel</small></div>
         <div className="grid-tombol">
-          <button className="tombol sekunder" onClick={() => unduhCSV('inspeksi_terakhir.csv', d.inspeksiTerbaru)}>Inspeksi terakhir</button>
-          <button className="tombol sekunder" onClick={() => unduhCSV('timbulan_sampah.csv', d.timbulan.map((t) => ({ ...t, lokasi: h.namaLokasi[t.lokasi_id] })))}>Timbulan</button>
-          <button className="tombol sekunder" onClick={() => unduhCSV('laporan.csv', d.laporan.map((l) => ({ ...l, lokasi: h.namaLokasi[l.lokasi_id] })))}>Laporan</button>
-          <button className="tombol sekunder" onClick={() => unduhCSV('survei_lokasi.csv', d.surveiTerbaru)}>Survei lokasi</button>
+          <Ekspor judul="Inspeksi terakhir" onClick={() => unduhCSV('inspeksi_terakhir.csv', d.inspeksiTerbaru)} />
+          <Ekspor judul="Timbulan" onClick={() => unduhCSV('timbulan_sampah.csv', d.timbulan.map((t) => ({ ...t, lokasi: h.namaLokasi[t.lokasi_id] })))} />
+          <Ekspor judul="Laporan" onClick={() => unduhCSV('laporan.csv', d.laporan.map((l) => ({ ...l, lokasi: h.namaLokasi[l.lokasi_id] })))} />
+          <Ekspor judul="Survei lokasi" onClick={() => unduhCSV('survei_lokasi.csv', d.surveiTerbaru)} />
         </div>
       </section>
     </div>
   );
 }
 
-function Angka({ nilai, label, status }) {
+function Angka({ Ikon, warna, nilai, label, status, persen }) {
   return (
     <div className={'angka' + (status ? ' status-' + status : '')}>
-      <b>{nilai}</b><span>{label}</span>
+      {Ikon && <span className={'ikon-bulat ' + warna}><Ikon /></span>}
+      <b>{nilai}</b>
+      {persen !== undefined && <span className="bar" aria-hidden="true"><i style={{ width: persen + '%' }} /></span>}
+      <span>{label}</span>
     </div>
+  );
+}
+
+function Ekspor({ judul, onClick }) {
+  return (
+    <button className="tombol sekunder tombol-ekspor" onClick={onClick}>
+      <FileSpreadsheet /><span>{judul}<small>Unduh .csv</small></span>
+    </button>
   );
 }
 

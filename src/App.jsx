@@ -65,7 +65,10 @@ function Kerangka({ profil, setProfil }) {
   return (
     <>
       <header className="atas">
-        <div className="merek"><Logo ukuran={30} /><span>Sampah Kampus</span></div>
+        <NavLink to="/" className="merek" aria-label="Beranda Sampah Kampus UIMSYA">
+          <Logo ukuran={36} alt="" />
+          <span><b>Sampah Kampus</b><small>UIMSYA Blokagung</small></span>
+        </NavLink>
         <StatusSinkron />
       </header>
       <main key={lokasi.pathname} className="masuk-halaman">

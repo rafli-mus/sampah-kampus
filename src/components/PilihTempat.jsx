@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Camera, Keyboard, Search } from 'lucide-react';
+import { Camera, Keyboard, Search, TriangleAlert } from 'lucide-react';
 import Pemindai from './Pemindai';
 import { cariTempatByKode } from '../data';
 
@@ -23,24 +23,24 @@ export default function PilihTempat({ judul, onPilih }) {
 
   return (
     <div className="kartu">
-      <h2>{judul}</h2>
-      <p className="redup kecil">Arahkan kamera ke stiker QR di tempat sampah.</p>
+      <div className="kepala-kartu"><Camera /><h2>{judul}</h2></div>
       {kamera ? (
         <div className="bingkai-pindai">
           <Pemindai key={kunci} onHasil={cari} />
           <span className="sudut kiri-atas" /><span className="sudut kanan-atas" /><span className="sudut kiri-bawah" /><span className="sudut kanan-bawah" />
           <span className="garis-pindai" />
+          <span className="petunjuk-pindai">Arahkan ke stiker QR di tempat sampah</span>
         </div>
       ) : (
-        <button className="tombol sekunder besar" onClick={() => setKamera(true)}><Camera size={18} /> Buka kamera</button>
+        <button className="tombol sekunder besar" onClick={() => setKamera(true)}><Camera /> Buka kamera</button>
       )}
       <div className="pemisah"><span><Keyboard size={14} /> atau ketik kode</span></div>
       <form className="baris-input" onSubmit={(e) => { e.preventDefault(); if (kode.trim()) cari(kode); }}>
-        <input placeholder="mis. KAMPUS-KANTIN-01-001" value={kode} autoCapitalize="characters"
+        <input placeholder="mis. KAMPUS-KANTIN-01-001" value={kode} autoCapitalize="characters" aria-label="Kode tempat sampah"
           onChange={(e) => setKode(e.target.value)} onFocus={() => setKamera(false)} />
-        <button className="tombol" aria-label="Cari"><Search size={18} /></button>
+        <button className="tombol" aria-label="Cari"><Search /></button>
       </form>
-      {galat && <p className="peringatan">{galat}</p>}
+      {galat && <p className="peringatan" role="alert"><TriangleAlert /><span>{galat}</span></p>}
     </div>
   );
 }

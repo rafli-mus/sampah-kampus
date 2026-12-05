@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
+import { CameraOff } from 'lucide-react';
 
 // Kamera hanya bisa dibuka di alamat HTTPS atau localhost.
 export default function Pemindai({ onHasil }) {
@@ -32,7 +33,7 @@ export default function Pemindai({ onHasil }) {
   return (
     <div>
       <div id="area-pindai" className="area-pindai" />
-      {galat && <p className="peringatan">{galat}</p>}
+      {galat && <div className="galat-kamera" role="alert"><CameraOff /><b>Kamera tidak dapat dibuka</b><span>Izinkan akses kamera, atau ketik kode di bawah.</span></div>}
     </div>
   );
 }

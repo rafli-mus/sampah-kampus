@@ -3,8 +3,9 @@ import { MODE_DEMO, ADA_SERVER, masukModeDemo, keluarModeDemo } from '../supabas
 import { masuk, daftar, masukDemo } from '../auth';
 import { LABEL } from '../konstanta';
 import TombolPasang from '../components/TombolPasang';
-import Logo from '../components/Logo';
-import { ScanLine, WifiOff, ChartColumn, Eye, EyeOff, GraduationCap, Brush, Briefcase } from 'lucide-react';
+import { LencanaLogo, TandaAir } from '../components/Logo';
+import KakiMerek from '../components/KakiMerek';
+import { ScanLine, WifiOff, ChartColumn, Eye, EyeOff, GraduationCap, Brush, Briefcase, Mail, UserRound, TriangleAlert, CircleCheck } from 'lucide-react';
 
 const PERAN_DEMO = [
   ['mahasiswa', GraduationCap, 'Melapor masalah'],
@@ -42,9 +43,12 @@ export default function Masuk({ onMasuk }) {
   return (
     <div className="halaman-masuk">
       <header className="sampul">
-        <Logo ukuran={64} />
-        <h1>Sampah Kampus <span>UIMSYA</span></h1>
-        <p>Kampus bersih dimulai dari satu laporan.</p>
+        <TandaAir />
+        <TandaAir className="kiri" />
+        <LencanaLogo ukuran={88} />
+        <p className="nama-kampus">Universitas KH. Mukhtar Syafaat<span>Blokagung · Banyuwangi</span></p>
+        <h1>Sampah Kampus</h1>
+        <p className="tagline">Pendataan dan pelaporan sampah kampus yang rapi, cepat, dan transparan.</p>
         <ul className="fitur">
           <li><ScanLine />Pindai QR</li>
           <li><WifiOff />Bisa offline</li>
@@ -55,15 +59,15 @@ export default function Masuk({ onMasuk }) {
       <form className="kartu kartu-masuk" onSubmit={kirim}>
         {MODE_DEMO ? (
           <>
-            <h2>Coba aplikasi</h2>
+            <h2>Selamat datang</h2>
             <p className="redup kecil">Mode demo memakai data contoh dan hanya tersimpan di perangkat ini.</p>
-            <label>Nama<input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" /></label>
+            <label>Nama<span className="input-ikon"><UserRound /><input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" /></span></label>
             <fieldset>
               <legend>Masuk sebagai</legend>
               <div className="pilih-peran">
                 {PERAN_DEMO.map(([p, Ikon, ket]) => (
                   <button type="button" key={p} className={peran === p ? 'aktif' : ''} onClick={() => setPeran(p)} aria-pressed={peran === p}>
-                    <Ikon /><b>{LABEL.peran[p].split(' ')[0]}</b><small>{ket}</small>
+                    <span><Ikon /></span><b>{LABEL.peran[p].split(' ')[0]}</b><small>{ket}</small>
                   </button>
                 ))}
               </div>
@@ -77,8 +81,8 @@ export default function Masuk({ onMasuk }) {
               <button type="button" className={mode === 'masuk' ? 'aktif' : ''} onClick={() => setMode('masuk')}>Masuk</button>
               <button type="button" className={mode === 'daftar' ? 'aktif' : ''} onClick={() => setMode('daftar')}>Daftar</button>
             </div>
-            {mode === 'daftar' && <label>Nama lengkap<input required value={nama} onChange={(e) => setNama(e.target.value)} /></label>}
-            <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            {mode === 'daftar' && <label>Nama lengkap<span className="input-ikon"><UserRound /><input required autoComplete="name" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama sesuai KTM/KTP" /></span></label>}
+            <label>Email<span className="input-ikon"><Mail /><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" /></span></label>
             <label>Kata sandi
               <span className="input-sandi">
                 <input type={lihatSandi ? 'text' : 'password'} required minLength={6} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} value={sandi} onChange={(e) => setSandi(e.target.value)} />
@@ -92,9 +96,9 @@ export default function Masuk({ onMasuk }) {
             <p className="redup kecil tengah">Mode demo memakai data contoh dan tidak tersimpan ke server.</p>
           </>
         )}
-        {pesan && <p className={sukses ? 'info' : 'peringatan'}>{pesan}</p>}
+        {pesan && <p className={sukses ? 'info' : 'peringatan'} role="alert">{sukses ? <CircleCheck /> : <TriangleAlert />}<span>{pesan}</span></p>}
       </form>
-      <div className="bawah-masuk"><TombolPasang /></div>
+      <div className="bawah-masuk"><TombolPasang /><KakiMerek /></div>
     </div>
   );
 }

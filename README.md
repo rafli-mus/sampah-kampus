@@ -32,7 +32,6 @@ src/
 scripts/
   buat-qr.js         QR + halaman stiker siap cetak (npm run qr)
   buat-data-awal.js  menghasilkan data_awal.sql dari src/dataContoh.js
-  buat-ikon.js       ikon aplikasi
 ```
 
 ## Mencoba langsung (mode demo)

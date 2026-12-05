@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  ScanLine, Megaphone, Scale, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck
+  ScanLine, Megaphone, Scale, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck, Clock, Info as IkonInfo
 } from 'lucide-react';
 import { db } from '../db';
 import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
 import { buatPengumuman } from '../data';
 import { useStatusSinkron } from '../components/StatusSinkron';
 import TombolPasang from '../components/TombolPasang';
+import JudulHalaman from '../components/JudulHalaman';
+import Kosong from '../components/Kosong';
+import KakiMerek from '../components/KakiMerek';
+import { TandaAir } from '../components/Logo';
 
 function salam() {
   const j = new Date().getHours();
@@ -38,10 +42,12 @@ export default function Beranda({ profil }) {
   return (
     <div>
       <section className="hero">
+        <TandaAir />
         <div className="hero-atas">
           <div>
             <p className="hero-tanggal">{tanggal}</p>
-            <h1>{salam()}, {profil.nama?.split(' ')[0]} 👋</h1>
+            <h1>{salam()}, {profil.nama?.split(' ')[0]}</h1>
+            <p className="hero-ket">{staf ? 'Mari jaga kampus tetap bersih.' : 'Terima kasih ikut menjaga kebersihan kampus.'}</p>
           </div>
           <span className="chip-peran">{LABEL.peran[profil.peran]}</span>
         </div>
@@ -71,18 +77,20 @@ export default function Beranda({ profil }) {
         <ChevronRight className="panah" />
       </Link>
 
+      <div className="judul-bagian"><h2>Menu</h2></div>
       <div className="grid-menu">
-        {staf && <Menu ke="/lapor" Ikon={Megaphone} warna="oranye" judul="Lapor masalah" />}
-        {staf && <Menu ke="/timbulan" Ikon={Scale} warna="biru" judul="Timbulan" ket="Berat sampah" />}
-        {staf && <Menu ke="/survei" Ikon={MapPin} warna="ungu" judul="Survei lokasi" />}
+        {staf && <Menu ke="/lapor" Ikon={Megaphone} warna="merah" judul="Lapor masalah" ket="Tempat sampah bermasalah" />}
+        {staf && <Menu ke="/timbulan" Ikon={Scale} warna="biru" judul="Timbulan" ket="Catat berat sampah" />}
+        {staf && <Menu ke="/survei" Ikon={MapPin} warna="toska" judul="Survei lokasi" ket="Ketersediaan & pilah" />}
         {pengelola && <Menu ke="/dashboard" Ikon={ChartColumn} warna="hijau" judul="Dashboard" ket="Ringkasan & peta" />}
-        <Menu ke="/laporan" Ikon={Inbox} warna="merah" judul={staf ? 'Laporan masuk' : 'Laporan saya'} lencana={staf ? angka?.baru : 0} />
-        {!staf && <Menu ke="/info" Ikon={CalendarDays} warna="biru" judul="Jadwal & info" />}
+        <Menu ke="/laporan" Ikon={Inbox} warna="emas" judul={staf ? 'Laporan masuk' : 'Laporan saya'} ket={staf ? 'Tindak lanjut laporan' : 'Pantau status laporan'} lencana={staf ? angka?.baru : 0} />
+        {!staf && <Menu ke="/info" Ikon={CalendarDays} warna="biru" judul="Jadwal & info" ket="Jadwal angkut sampah" />}
       </div>
 
-      <TombolPasang />
       <Jadwal />
       <Pengumuman pengelola={pengelola} />
+      <TombolPasang />
+      <KakiMerek />
     </div>
   );
 }
@@ -91,7 +99,7 @@ export default function Beranda({ profil }) {
 export function Info({ profil }) {
   return (
     <div>
-      <h1 className="judul-halaman">Jadwal & info</h1>
+      <JudulHalaman Ikon={CalendarDays} judul="Jadwal & info" ket="Jadwal angkut dan pengumuman dari pengelola" />
       <Jadwal />
       <Pengumuman pengelola={PENGELOLA.includes(profil.peran)} />
     </div>
@@ -106,8 +114,7 @@ function Menu({ ke, Ikon, warna, judul, ket, lencana }) {
   return (
     <Link to={ke} className="menu-ubin">
       <span className={'ikon-bulat ' + warna}><Ikon /></span>
-      <b>{judul}</b>
-      {ket && <small>{ket}</small>}
+      <span className="teks-ubin"><b>{judul}</b>{ket && <small>{ket}</small>}</span>
       {lencana ? <span className="lencana">{lencana}</span> : null}
     </Link>
   );
@@ -126,7 +133,7 @@ function Jadwal() {
 
   return (
     <section className="kartu">
-      <div className="kepala-kartu"><Truck /><h2>Jadwal angkut</h2></div>
+      <div className="kepala-kartu"><Truck /><h2>Jadwal angkut</h2><small>Pekan ini</small></div>
       <div className="minggu">
         {HARI.slice(1).map((h, i) => (
           <div key={h} className={'hari' + (i + 1 === hariIni ? ' ini' : '') + (adaHari.has(i + 1) ? ' ada' : '')}>
@@ -135,7 +142,7 @@ function Jadwal() {
         ))}
       </div>
       {hariIniSaja.length > 0 && (
-        <p className="info kecil">Hari ini: {hariIniSaja.map((j) => `${j.jam.slice(0, 5)} · ${j.keterangan || j.zona}`).join(', ')}</p>
+        <p className="info kecil"><IkonInfo /><span>Hari ini: {hariIniSaja.map((j) => `${j.jam.slice(0, 5)} · ${j.keterangan || j.zona}`).join(', ')}</span></p>
       )}
       {jadwal?.length ? (
         <ul className="daftar">
@@ -146,7 +153,7 @@ function Jadwal() {
             </li>
           ))}
         </ul>
-      ) : <p className="redup">Belum ada jadwal.</p>}
+      ) : <Kosong Ikon={Truck} judul="Belum ada jadwal" ket="Jadwal angkut akan muncul di sini." />}
     </section>
   );
 }
@@ -161,9 +168,9 @@ function Pengumuman({ pengelola }) {
         <article key={p.id} className="pengumuman">
           <h3>{p.judul}</h3>
           <p>{p.isi}</p>
-          <small className="redup">{formatWaktu(p.created_at)}</small>
+          <small className="redup"><Clock size={13} />{formatWaktu(p.created_at)}</small>
         </article>
-      )) : <p className="redup">Belum ada pengumuman.</p>}
+      )) : <Kosong Ikon={Bell} judul="Belum ada pengumuman" />}
     </section>
   );
 }

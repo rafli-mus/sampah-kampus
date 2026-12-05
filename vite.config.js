@@ -7,18 +7,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png'],
+      includeAssets: ['apple-touch-icon.png', 'logo-uimsya.png'],
       manifest: {
         name: 'Sampah Kampus UIMSYA',
         short_name: 'SampahKampus',
-        description: 'Pendataan dan pelaporan sampah kampus UIMSYA',
+        description: 'Pendataan dan pelaporan sampah kampus Universitas KH. Mukhtar Syafaat (UIMSYA) Blokagung',
         lang: 'id',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#1f7a3a',
-        background_color: '#1f7a3a',
+        theme_color: '#0a5029',
+        background_color: '#0a5029',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

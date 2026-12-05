@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { Wifi, WifiOff, CloudUpload, Clock, RefreshCw, LogOut, RotateCcw, Save, UserRound, Phone, TriangleAlert, Info, ShieldCheck } from 'lucide-react';
 import { useStatusSinkron } from '../components/StatusSinkron';
 import { sinkronkan } from '../sinkron';
 import { keluar, ubahProfil } from '../auth';
 import { db } from '../db';
 import { LABEL, formatWaktu } from '../konstanta';
 import TombolPasang from '../components/TombolPasang';
+import KakiMerek from '../components/KakiMerek';
+import { LOGO_URL } from '../components/Logo';
 import { MODE_DEMO, ADA_SERVER, keluarModeDemo } from '../supabase';
 
 export default function Pengaturan({ profil, onUbah, onKeluar }) {
@@ -34,39 +37,47 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
     location.reload();
   }
 
+  const inisial = (profil.nama || '?').split(' ').filter(Boolean).map((k) => k[0]).slice(0, 2).join('').toUpperCase();
+
   return (
     <div>
-      <form className="kartu" onSubmit={simpan}>
-        <div className="profil-kepala">
-          <span className="avatar">{(profil.nama || '?').split(' ').map((k) => k[0]).slice(0, 2).join('').toUpperCase()}</span>
-          <div><b>{profil.nama}</b><small className="redup">{profil.email || 'Akun demo'}</small><span className="chip-peran kecil">{LABEL.peran[profil.peran]}</span></div>
+      <form className="kartu kartu-profil" onSubmit={simpan}>
+        <div className="sampul-profil"><img src={LOGO_URL} alt="" aria-hidden="true" /></div>
+        <div className="isi-profil">
+          <div className="profil-kepala">
+            <span className="avatar">{inisial}</span>
+            <div><b>{profil.nama}</b><small className="redup">{profil.email || 'Akun demo'}</small></div>
+          </div>
+          <span className="chip-peran kecil"><ShieldCheck size={13} />{LABEL.peran[profil.peran]}</span>
+          <label>Nama<span className="input-ikon"><UserRound /><input required value={nama} onChange={(e) => setNama(e.target.value)} /></span></label>
+          <label>Kontak (opsional)<span className="input-ikon"><Phone /><input value={kontak} inputMode="tel" onChange={(e) => setKontak(e.target.value)} placeholder="No. HP / WhatsApp" /></span></label>
+          <button className="tombol"><Save /> Simpan profil</button>
         </div>
-        <label>Nama<input required value={nama} onChange={(e) => setNama(e.target.value)} /></label>
-        <label>Kontak (opsional)<input value={kontak} onChange={(e) => setKontak(e.target.value)} placeholder="No. HP" /></label>
-        <button className="tombol">Simpan profil</button>
       </form>
 
       <section className="kartu">
-        <h2>Sinkronisasi</h2>
-        {MODE_DEMO ? <p className="info">{ADA_SERVER ? 'Mode demo: data contoh, hanya di perangkat ini. Keluar untuk kembali ke login asli.' : 'Mode demo: data hanya tersimpan di perangkat ini. Hubungkan Supabase (lihat README) untuk memakai server.'}</p> : s && (
-          <ul className="daftar">
-            <li>Koneksi: <b>{s.online ? 'Online' : 'Offline'}</b></li>
-            <li>Menunggu dikirim: <b>{s.tertunda}</b></li>
-            <li>Sinkron terakhir: <b>{formatWaktu(s.terakhir)}</b></li>
-            {s.galat && <li className="peringatan">{s.galat}</li>}
+        <div className="kepala-kartu"><RefreshCw /><h2>Sinkronisasi</h2></div>
+        {MODE_DEMO ? (
+          <p className="info" style={{ marginBottom: 0 }}><Info /><span>{ADA_SERVER ? 'Mode demo: data contoh, hanya di perangkat ini. Keluar untuk kembali ke login asli.' : 'Mode demo: data hanya tersimpan di perangkat ini. Hubungkan Supabase (lihat README) untuk memakai server.'}</span></p>
+        ) : s && (
+          <ul className="daftar-info">
+            <li>{s.online ? <Wifi /> : <WifiOff />}<span>Koneksi</span><b><i className={'titik' + (s.online ? '' : ' mati')} />{s.online ? 'Online' : 'Offline'}</b></li>
+            <li><CloudUpload /><span>Menunggu dikirim</span><b>{s.tertunda}</b></li>
+            <li><Clock /><span>Sinkron terakhir</span><b>{formatWaktu(s.terakhir)}</b></li>
           </ul>
         )}
-        {!MODE_DEMO && <button className="tombol sekunder" disabled={!s?.online || s?.berjalan} onClick={() => sinkronkan()}>
-          {s?.berjalan ? 'Menyinkron…' : 'Sinkron sekarang'}</button>}
+        {!MODE_DEMO && s?.galat && <p className="peringatan"><TriangleAlert /><span>{s.galat}</span></p>}
+        {!MODE_DEMO && <button className="tombol sekunder besar jarak" disabled={!s?.online || s?.berjalan} onClick={() => sinkronkan()}>
+          <RefreshCw className={s?.berjalan ? 'berputar' : ''} />{s?.berjalan ? 'Menyinkron…' : 'Sinkron sekarang'}</button>}
       </section>
 
       <TombolPasang />
 
       <div className="baris-tombol">
-        {MODE_DEMO && <button className="tombol sekunder" onClick={resetDemo}>Reset data demo</button>}
-        <button className="tombol bahaya" onClick={prosesKeluar}>Keluar</button>
+        {MODE_DEMO && <button className="tombol garis" onClick={resetDemo}><RotateCcw /> Reset demo</button>}
+        <button className="tombol bahaya" onClick={prosesKeluar}><LogOut /> Keluar</button>
       </div>
-      <p className="redup kecil tengah">Sampah Kampus UIMSYA v1.0</p>
+      <KakiMerek versi="1.1" />
     </div>
   );
 }

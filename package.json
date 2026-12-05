@@ -8,8 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "qr": "node scripts/buat-qr.js",
-    "data-awal": "node scripts/buat-data-awal.js",
-    "ikon": "node scripts/buat-ikon.js"
+    "data-awal": "node scripts/buat-data-awal.js"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

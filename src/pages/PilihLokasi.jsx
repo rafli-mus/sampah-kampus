@@ -7,7 +7,7 @@ export default function PilihLokasi({ value, onChange }) {
   return (
     <label>Lokasi
       <select required value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">— pilih lokasi —</option>
+        <option value="">Pilih lokasi…</option>
         {lokasi?.filter((l) => !l.deleted_at).map((l) => (
           <option key={l.id} value={l.id}>{l.nama} ({LABEL.jenisLokasi[l.jenis]})</option>
         ))}

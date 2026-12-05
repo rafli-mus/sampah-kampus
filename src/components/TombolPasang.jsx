@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Smartphone } from 'lucide-react';
 import { usePasang } from '../pasang';
 
 const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -10,9 +11,10 @@ export default function TombolPasang() {
 
   return (
     <div className="kotak-pasang">
+      <span><Smartphone /></span>
       <div>
-        <b>📲 Pasang di HP</b>
-        <span className="kecil redup">Buka seperti aplikasi biasa, bisa dipakai offline.</span>
+        <b>Pasang di HP</b>
+        <span className="kecil redup">Buka seperti aplikasi biasa, tetap bisa dipakai offline.</span>
       </div>
       <button type="button" className="tombol kecil" onClick={() => (bisa ? pasang() : setPetunjuk(!petunjuk))}>Pasang</button>
       {petunjuk && (
