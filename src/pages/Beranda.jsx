@@ -1,70 +1,170 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  ScanLine, Megaphone, Scale, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck
+} from 'lucide-react';
 import { db } from '../db';
 import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
 import { buatPengumuman } from '../data';
+import { useStatusSinkron } from '../components/StatusSinkron';
 import TombolPasang from '../components/TombolPasang';
+
+function salam() {
+  const j = new Date().getHours();
+  return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+
+const awalHariIni = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 
 export default function Beranda({ profil }) {
   const staf = STAF.includes(profil.peran);
   const pengelola = PENGELOLA.includes(profil.peran);
-  const pengumuman = useLiveQuery(() => db.pengumuman.orderBy('created_at').reverse().limit(5).toArray(), []);
+  const s = useStatusSinkron();
+
+  const angka = useLiveQuery(async () => {
+    const lap = (await db.laporan.toArray()).filter((l) => !l.deleted_at && (staf || l.pelapor_id === profil.id));
+    return {
+      aktif: lap.filter((l) => l.status !== 'selesai').length,
+      baru: lap.filter((l) => l.status === 'baru').length,
+      selesai: lap.filter((l) => l.status === 'selesai').length,
+      total: lap.length,
+      inspeksiHariIni: await db.inspeksi.where('waktu').aboveOrEqual(awalHariIni()).count()
+    };
+  }, [staf, profil.id]);
+
+  const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  return (
+    <div>
+      <section className="hero">
+        <div className="hero-atas">
+          <div>
+            <p className="hero-tanggal">{tanggal}</p>
+            <h1>{salam()}, {profil.nama?.split(' ')[0]} 👋</h1>
+          </div>
+          <span className="chip-peran">{LABEL.peran[profil.peran]}</span>
+        </div>
+        <div className="hero-angka">
+          {staf ? (
+            <>
+              <Statistik nilai={angka?.aktif} label="Laporan aktif" />
+              <Statistik nilai={angka?.inspeksiHariIni} label="Inspeksi hari ini" />
+              <Statistik nilai={s?.tertunda ?? 0} label="Belum terkirim" />
+            </>
+          ) : (
+            <>
+              <Statistik nilai={angka?.total} label="Laporan saya" />
+              <Statistik nilai={angka?.aktif} label="Sedang ditangani" />
+              <Statistik nilai={angka?.selesai} label="Selesai" />
+            </>
+          )}
+        </div>
+      </section>
+
+      <Link to={staf ? '/inspeksi' : '/lapor'} className="aksi-utama">
+        <span className="ikon-aksi"><ScanLine /></span>
+        <span className="teks-aksi">
+          <b>{staf ? 'Mulai inspeksi' : 'Lapor masalah sampah'}</b>
+          <small>{staf ? 'Pindai QR di tempat sampah' : 'Pindai QR di tempat sampah yang penuh atau rusak'}</small>
+        </span>
+        <ChevronRight className="panah" />
+      </Link>
+
+      <div className="grid-menu">
+        {staf && <Menu ke="/lapor" Ikon={Megaphone} warna="oranye" judul="Lapor masalah" />}
+        {staf && <Menu ke="/timbulan" Ikon={Scale} warna="biru" judul="Timbulan" ket="Berat sampah" />}
+        {staf && <Menu ke="/survei" Ikon={MapPin} warna="ungu" judul="Survei lokasi" />}
+        {pengelola && <Menu ke="/dashboard" Ikon={ChartColumn} warna="hijau" judul="Dashboard" ket="Ringkasan & peta" />}
+        <Menu ke="/laporan" Ikon={Inbox} warna="merah" judul={staf ? 'Laporan masuk' : 'Laporan saya'} lencana={staf ? angka?.baru : 0} />
+        {!staf && <Menu ke="/info" Ikon={CalendarDays} warna="biru" judul="Jadwal & info" />}
+      </div>
+
+      <TombolPasang />
+      <Jadwal />
+      <Pengumuman pengelola={pengelola} />
+    </div>
+  );
+}
+
+// Halaman Info untuk mahasiswa: jadwal angkut & pengumuman
+export function Info({ profil }) {
+  return (
+    <div>
+      <h1 className="judul-halaman">Jadwal & info</h1>
+      <Jadwal />
+      <Pengumuman pengelola={PENGELOLA.includes(profil.peran)} />
+    </div>
+  );
+}
+
+function Statistik({ nilai, label }) {
+  return <div className="stat"><b>{nilai ?? '–'}</b><span>{label}</span></div>;
+}
+
+function Menu({ ke, Ikon, warna, judul, ket, lencana }) {
+  return (
+    <Link to={ke} className="menu-ubin">
+      <span className={'ikon-bulat ' + warna}><Ikon /></span>
+      <b>{judul}</b>
+      {ket && <small>{ket}</small>}
+      {lencana ? <span className="lencana">{lencana}</span> : null}
+    </Link>
+  );
+}
+
+function Jadwal() {
   const jadwal = useLiveQuery(async () => {
     const [j, z] = await Promise.all([db.jadwal_angkut.toArray(), db.zona.toArray()]);
     const nz = Object.fromEntries(z.map((x) => [x.id, x.nama]));
     return j.filter((x) => !x.deleted_at).sort((a, b) => a.hari - b.hari || a.jam.localeCompare(b.jam))
       .map((x) => ({ ...x, zona: nz[x.zona_id] }));
   }, []);
-  const laporanBaru = useLiveQuery(() => db.laporan.where('status').equals('baru').count(), []);
   const hariIni = ((new Date().getDay() + 6) % 7) + 1;
+  const adaHari = new Set(jadwal?.map((j) => j.hari));
+  const hariIniSaja = jadwal?.filter((j) => j.hari === hariIni) || [];
 
   return (
-    <div>
-      <div className="sapaan">
-        <h1>Halo, {profil.nama?.split(' ')[0]}</h1>
-        <p className="redup">{LABEL.peran[profil.peran]}</p>
+    <section className="kartu">
+      <div className="kepala-kartu"><Truck /><h2>Jadwal angkut</h2></div>
+      <div className="minggu">
+        {HARI.slice(1).map((h, i) => (
+          <div key={h} className={'hari' + (i + 1 === hariIni ? ' ini' : '') + (adaHari.has(i + 1) ? ' ada' : '')}>
+            <span>{h.slice(0, 3)}</span><i />
+          </div>
+        ))}
       </div>
+      {hariIniSaja.length > 0 && (
+        <p className="info kecil">Hari ini: {hariIniSaja.map((j) => `${j.jam.slice(0, 5)} · ${j.keterangan || j.zona}`).join(', ')}</p>
+      )}
+      {jadwal?.length ? (
+        <ul className="daftar">
+          {jadwal.map((j) => (
+            <li key={j.id} className={'baris-jadwal' + (j.hari === hariIni ? ' sorot' : '')}>
+              <span className="jam">{j.jam.slice(0, 5)}</span>
+              <span><b>{HARI[j.hari]}</b><small className="redup">{j.keterangan || j.zona}</small></span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="redup">Belum ada jadwal.</p>}
+    </section>
+  );
+}
 
-      <TombolPasang />
-
-      <div className="grid-menu">
-        {staf && <Link to="/inspeksi" className="menu-besar hijau"><span>📋</span>Inspeksi</Link>}
-        <Link to="/lapor" className="menu-besar oranye"><span>📣</span>Lapor masalah</Link>
-        {staf && <Link to="/timbulan" className="menu-besar biru"><span>⚖️</span>Timbulan</Link>}
-        {staf && <Link to="/survei" className="menu-besar ungu"><span>📍</span>Survei lokasi</Link>}
-        {pengelola && <Link to="/dashboard" className="menu-besar gelap"><span>📊</span>Dashboard</Link>}
-        {staf
-          ? <Link to="/laporan" className="menu-besar abu"><span>📨</span>Laporan masuk{laporanBaru ? <b className="lencana">{laporanBaru}</b> : null}</Link>
-          : <Link to="/laporan" className="menu-besar abu"><span>📨</span>Laporan saya</Link>}
-      </div>
-
-      <section className="kartu">
-        <h2>Jadwal angkut</h2>
-        {jadwal?.length ? (
-          <ul className="daftar">
-            {jadwal.map((j) => (
-              <li key={j.id} className={j.hari === hariIni ? 'sorot' : ''}>
-                <b>{HARI[j.hari]}</b> {j.jam.slice(0, 5)} · {j.keterangan || j.zona}
-                {j.hari === hariIni && <span className="lencana-teks">Hari ini</span>}
-              </li>
-            ))}
-          </ul>
-        ) : <p className="redup">Belum ada jadwal.</p>}
-      </section>
-
-      <section className="kartu">
-        <h2>Pengumuman</h2>
-        {pengelola && <FormPengumuman />}
-        {pengumuman?.length ? pengumuman.map((p) => (
-          <article key={p.id} className="pengumuman">
-            <h3>{p.judul}</h3>
-            <p>{p.isi}</p>
-            <small className="redup">{formatWaktu(p.created_at)}</small>
-          </article>
-        )) : <p className="redup">Belum ada pengumuman.</p>}
-      </section>
-    </div>
+function Pengumuman({ pengelola }) {
+  const daftar = useLiveQuery(() => db.pengumuman.orderBy('created_at').reverse().limit(5).toArray(), []);
+  return (
+    <section className="kartu">
+      <div className="kepala-kartu"><Bell /><h2>Pengumuman</h2></div>
+      {pengelola && <FormPengumuman />}
+      {daftar?.length ? daftar.map((p) => (
+        <article key={p.id} className="pengumuman">
+          <h3>{p.judul}</h3>
+          <p>{p.isi}</p>
+          <small className="redup">{formatWaktu(p.created_at)}</small>
+        </article>
+      )) : <p className="redup">Belum ada pengumuman.</p>}
+    </section>
   );
 }
 
@@ -72,7 +172,7 @@ function FormPengumuman() {
   const [buka, setBuka] = useState(false);
   const [judul, setJudul] = useState('');
   const [isi, setIsi] = useState('');
-  if (!buka) return <button className="tombol sekunder kecil" onClick={() => setBuka(true)}>+ Buat pengumuman</button>;
+  if (!buka) return <button className="tombol sekunder kecil" onClick={() => setBuka(true)}><Plus size={16} /> Buat pengumuman</button>;
   return (
     <form className="form-kecil" onSubmit={async (e) => {
       e.preventDefault();

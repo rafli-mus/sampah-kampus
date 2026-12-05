@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Camera, Keyboard, Search } from 'lucide-react';
 import Pemindai from './Pemindai';
 import { cariTempatByKode } from '../data';
 
@@ -23,13 +24,21 @@ export default function PilihTempat({ judul, onPilih }) {
   return (
     <div className="kartu">
       <h2>{judul}</h2>
-      {kamera
-        ? <Pemindai key={kunci} onHasil={cari} />
-        : <button className="tombol sekunder" onClick={() => setKamera(true)}>Buka kamera</button>}
+      <p className="redup kecil">Arahkan kamera ke stiker QR di tempat sampah.</p>
+      {kamera ? (
+        <div className="bingkai-pindai">
+          <Pemindai key={kunci} onHasil={cari} />
+          <span className="sudut kiri-atas" /><span className="sudut kanan-atas" /><span className="sudut kiri-bawah" /><span className="sudut kanan-bawah" />
+          <span className="garis-pindai" />
+        </div>
+      ) : (
+        <button className="tombol sekunder besar" onClick={() => setKamera(true)}><Camera size={18} /> Buka kamera</button>
+      )}
+      <div className="pemisah"><span><Keyboard size={14} /> atau ketik kode</span></div>
       <form className="baris-input" onSubmit={(e) => { e.preventDefault(); if (kode.trim()) cari(kode); }}>
-        <input placeholder="Atau ketik kode, mis. KAMPUS-KANTIN-01-001" value={kode}
+        <input placeholder="mis. KAMPUS-KANTIN-01-001" value={kode} autoCapitalize="characters"
           onChange={(e) => setKode(e.target.value)} onFocus={() => setKamera(false)} />
-        <button className="tombol">Cari</button>
+        <button className="tombol" aria-label="Cari"><Search size={18} /></button>
       </form>
       {galat && <p className="peringatan">{galat}</p>}
     </div>

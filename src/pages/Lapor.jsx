@@ -5,6 +5,7 @@ import { InfoTempat } from './Inspeksi';
 import { simpanLokal } from '../sinkron';
 import { LABEL } from '../konstanta';
 import { MODE_DEMO } from '../supabase';
+import Sukses from '../components/Sukses';
 
 export default function Lapor({ profil }) {
   const [tempat, setTempat] = useState(null);
@@ -28,15 +29,13 @@ export default function Lapor({ profil }) {
   }
 
   if (terkirim) return (
-    <div className="kartu tengah">
-      <div className="ikon-sukses">✓</div>
-      <h2>Terima kasih!</h2>
+    <Sukses judul="Terima kasih!">
       <p>Laporan Anda {MODE_DEMO ? 'tersimpan' : navigator.onLine ? 'terkirim' : 'tersimpan dan akan dikirim saat online'}.</p>
       <div className="baris-tombol">
         <Link to="/laporan" className="tombol sekunder">Lihat laporan</Link>
         <button className="tombol" onClick={() => { setTerkirim(false); setTempat(null); setMasalah(''); setCatatan(''); }}>Lapor lagi</button>
       </div>
-    </div>
+    </Sukses>
   );
 
   if (!tempat) return <PilihTempat judul="Pindai QR tempat sampah yang bermasalah" onPilih={setTempat} />;

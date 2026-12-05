@@ -6,9 +6,10 @@ import 'leaflet/dist/leaflet.css';
 import { muatDashboard, unduhCSV } from '../data';
 import { LABEL } from '../konstanta';
 import { MODE_DEMO } from '../supabase';
+import { SkeletonDashboard } from '../components/Skeleton';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
-ChartJS.defaults.font.family = 'system-ui, sans-serif';
+ChartJS.defaults.font.family = "'Plus Jakarta Sans Variable', system-ui, sans-serif";
 ChartJS.defaults.color = '#5f6b62';
 
 // Palet kategori (urutan tetap) dan palet status — sudah divalidasi untuk buta warna.
@@ -43,7 +44,7 @@ export default function Dashboard() {
   if (galat) return <div className="kartu"><p className="peringatan">Gagal memuat dashboard: {galat}</p>
     <p className="redup">{navigator.onLine ? '' : 'Dashboard membutuhkan internet.'}</p>
     <button className="tombol" onClick={muat}>Coba lagi</button></div>;
-  if (!h) return <div className="kartu"><p className="redup">Memuat data…</p></div>;
+  if (!h) return <SkeletonDashboard />;
 
   const opsiBar = (judulY, tumpuk = false, horizontal = false) => ({
     indexAxis: horizontal ? 'y' : 'x',

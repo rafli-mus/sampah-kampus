@@ -4,6 +4,7 @@ import { simpanLokal } from '../sinkron';
 import { inspeksiTerakhir } from '../data';
 import { LABEL, formatWaktu } from '../konstanta';
 import { MODE_DEMO } from '../supabase';
+import Sukses from '../components/Sukses';
 
 export default function Inspeksi({ profil }) {
   const [tempat, setTempat] = useState(null);
@@ -36,13 +37,11 @@ export default function Inspeksi({ profil }) {
   }
 
   if (selesai) return (
-    <div className="kartu tengah">
-      <div className="ikon-sukses">✓</div>
-      <h2>Inspeksi tersimpan</h2>
-      <p>{selesai}</p>
+    <Sukses judul="Inspeksi tersimpan">
+      <p className="kode-besar">{selesai}</p>
       <p className="redup">{MODE_DEMO ? 'Tersimpan di perangkat (mode demo).' : navigator.onLine ? 'Sedang dikirim ke server.' : 'Akan dikirim otomatis saat online.'}</p>
       <button className="tombol besar" onClick={() => setSelesai(null)}>Pindai berikutnya</button>
-    </div>
+    </Sukses>
   );
 
   if (!tempat) return <PilihTempat judul="Pindai QR tempat sampah" onPilih={setTempat} />;
@@ -57,6 +56,7 @@ export default function Inspeksi({ profil }) {
         </p>
       )}
 
+      <div className="meter-isi" aria-hidden="true"><i style={{ width: isi + '%' }} className={isi >= 80 ? 'penuh' : isi >= 50 ? 'sedang' : ''} /><span>{isi}%</span></div>
       <label>Tingkat isi: <b>{isi}%</b>
         <input type="range" min="0" max="100" step="5" value={isi} onChange={(e) => setIsi(e.target.value)} />
       </label>

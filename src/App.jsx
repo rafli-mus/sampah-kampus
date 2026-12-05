@@ -1,12 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
+import { House, Inbox, ChartColumn, UserRound, ScanLine, Scale, CalendarDays } from 'lucide-react';
 import { ambilProfil, profilLokal } from './auth';
 import { supabase, MODE_DEMO } from './supabase';
 import { aktifkanSinkronOtomatis } from './sinkron';
 import { STAF, PENGELOLA } from './konstanta';
+import { tutupSplash } from './splash';
 import StatusSinkron from './components/StatusSinkron';
+import Logo from './components/Logo';
+import { SkeletonDashboard } from './components/Skeleton';
 import Masuk from './pages/Masuk';
-import Beranda from './pages/Beranda';
+import Beranda, { Info } from './pages/Beranda';
 import Inspeksi from './pages/Inspeksi';
 import Lapor from './pages/Lapor';
 import Timbulan from './pages/Timbulan';
@@ -37,41 +41,60 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!siap && !profil) return <div className="memuat">♻</div>;
+  const tampil = siap || profil;
+  useEffect(() => { if (tampil) tutupSplash(); }, [tampil]);
+
+  if (!tampil) return null; // layar pembuka masih tampil
   if (!profil) return <Masuk onMasuk={muatProfil} />;
 
+  return (
+    <BrowserRouter>
+      <Kerangka profil={profil} setProfil={setProfil} />
+    </BrowserRouter>
+  );
+}
+
+function Kerangka({ profil, setProfil }) {
+  const lokasi = useLocation();
   const staf = STAF.includes(profil.peran);
   const pengelola = PENGELOLA.includes(profil.peran);
   const halaman = (El) => <El profil={profil} />;
 
+  useEffect(() => { window.scrollTo(0, 0); }, [lokasi.pathname]);
+
   return (
-    <BrowserRouter>
+    <>
       <header className="atas">
-        <span className="merek">♻ Sampah Kampus</span>
+        <div className="merek"><Logo ukuran={30} /><span>Sampah Kampus</span></div>
         <StatusSinkron />
       </header>
-      <main>
-        <Routes>
+      <main key={lokasi.pathname} className="masuk-halaman">
+        <Routes location={lokasi}>
           <Route path="/" element={halaman(Beranda)} />
           <Route path="/lapor" element={halaman(Lapor)} />
           <Route path="/laporan" element={halaman(Laporan)} />
+          <Route path="/info" element={halaman(Info)} />
           {staf && <Route path="/inspeksi" element={halaman(Inspeksi)} />}
           {staf && <Route path="/timbulan" element={halaman(Timbulan)} />}
           {staf && <Route path="/survei" element={halaman(Survei)} />}
-          {pengelola && <Route path="/dashboard" element={<Suspense fallback={<p className="redup">Memuat dashboard…</p>}><Dashboard /></Suspense>} />}
+          {pengelola && <Route path="/dashboard" element={<Suspense fallback={<SkeletonDashboard />}><Dashboard /></Suspense>} />}
           <Route path="/pengaturan" element={<Pengaturan profil={profil} onUbah={setProfil} onKeluar={() => setProfil(null)} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <nav className="navigasi">
-        <NavLink to="/" end><span>🏠</span>Beranda</NavLink>
-        {staf
-          ? <NavLink to="/inspeksi"><span>📋</span>Inspeksi</NavLink>
-          : <NavLink to="/lapor"><span>📣</span>Lapor</NavLink>}
-        <NavLink to="/laporan"><span>📨</span>Laporan</NavLink>
-        {pengelola && <NavLink to="/dashboard"><span>📊</span>Dashboard</NavLink>}
-        <NavLink to="/pengaturan"><span>⚙️</span>Akun</NavLink>
+      <nav className="navigasi" aria-label="Navigasi utama">
+        <NavLink to="/" end><House /><span>Beranda</span></NavLink>
+        <NavLink to="/laporan"><Inbox /><span>Laporan</span></NavLink>
+        <NavLink to={staf ? '/inspeksi' : '/lapor'} className="tombol-pindai" aria-label={staf ? 'Pindai untuk inspeksi' : 'Pindai untuk lapor'}>
+          <span className="lingkar"><ScanLine /></span><span>{staf ? 'Inspeksi' : 'Lapor'}</span>
+        </NavLink>
+        {pengelola
+          ? <NavLink to="/dashboard"><ChartColumn /><span>Dashboard</span></NavLink>
+          : staf
+            ? <NavLink to="/timbulan"><Scale /><span>Timbulan</span></NavLink>
+            : <NavLink to="/info"><CalendarDays /><span>Info</span></NavLink>}
+        <NavLink to="/pengaturan"><UserRound /><span>Akun</span></NavLink>
       </nav>
-    </BrowserRouter>
+    </>
   );
 }

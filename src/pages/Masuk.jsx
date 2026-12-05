@@ -3,6 +3,14 @@ import { MODE_DEMO, ADA_SERVER, masukModeDemo, keluarModeDemo } from '../supabas
 import { masuk, daftar, masukDemo } from '../auth';
 import { LABEL } from '../konstanta';
 import TombolPasang from '../components/TombolPasang';
+import Logo from '../components/Logo';
+import { ScanLine, WifiOff, ChartColumn, Eye, EyeOff, GraduationCap, Brush, Briefcase } from 'lucide-react';
+
+const PERAN_DEMO = [
+  ['mahasiswa', GraduationCap, 'Melapor masalah'],
+  ['petugas', Brush, 'Inspeksi & timbulan'],
+  ['pengelola', Briefcase, 'Dashboard & laporan']
+];
 
 export default function Masuk({ onMasuk }) {
   const [mode, setMode] = useState('masuk');
@@ -12,37 +20,55 @@ export default function Masuk({ onMasuk }) {
   const [peran, setPeran] = useState('petugas');
   const [pesan, setPesan] = useState('');
   const [proses, setProses] = useState(false);
+  const [sukses, setSukses] = useState(false);
+  const [lihatSandi, setLihatSandi] = useState(false);
 
   async function kirim(e) {
     e.preventDefault();
-    setPesan('');
+    setPesan(''); setSukses(false);
     if (MODE_DEMO) { masukDemo(nama.trim() || 'Pengguna Demo', peran); return onMasuk(); }
     if (!navigator.onLine) return setPesan('Masuk pertama kali membutuhkan internet.');
     setProses(true);
     const { data, error } = mode === 'masuk' ? await masuk(email, sandi) : await daftar(email, sandi, nama);
     setProses(false);
     if (error) return setPesan(terjemah(error.message));
-    if (mode === 'daftar' && !data.session) return setPesan('Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.');
+    if (mode === 'daftar' && !data.session) {
+      setSukses(true); setMode('masuk');
+      return setPesan('Pendaftaran berhasil! Buka email Anda dan klik link konfirmasi, lalu masuk.');
+    }
     onMasuk();
   }
 
   return (
     <div className="halaman-masuk">
-      <div className="logo-besar">♻</div>
-      <h1>Sampah Kampus UIMSYA</h1>
-      <p className="redup">Pendataan dan pelaporan sampah kampus</p>
+      <header className="sampul">
+        <Logo ukuran={64} />
+        <h1>Sampah Kampus <span>UIMSYA</span></h1>
+        <p>Kampus bersih dimulai dari satu laporan.</p>
+        <ul className="fitur">
+          <li><ScanLine />Pindai QR</li>
+          <li><WifiOff />Bisa offline</li>
+          <li><ChartColumn />Data real-time</li>
+        </ul>
+      </header>
 
-      <form className="kartu" onSubmit={kirim}>
+      <form className="kartu kartu-masuk" onSubmit={kirim}>
         {MODE_DEMO ? (
           <>
-            <p className="info">Mode demo: memakai data contoh, hanya tersimpan di perangkat ini. Pilih peran untuk mencoba fitur yang berbeda.</p>
+            <h2>Coba aplikasi</h2>
+            <p className="redup kecil">Mode demo memakai data contoh dan hanya tersimpan di perangkat ini.</p>
             <label>Nama<input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" /></label>
-            <label>Peran
-              <select value={peran} onChange={(e) => setPeran(e.target.value)}>
-                {['mahasiswa', 'petugas', 'pengelola'].map((p) => <option key={p} value={p}>{LABEL.peran[p]}</option>)}
-              </select>
-            </label>
-            <button className="tombol besar">Masuk</button>
+            <fieldset>
+              <legend>Masuk sebagai</legend>
+              <div className="pilih-peran">
+                {PERAN_DEMO.map(([p, Ikon, ket]) => (
+                  <button type="button" key={p} className={peran === p ? 'aktif' : ''} onClick={() => setPeran(p)} aria-pressed={peran === p}>
+                    <Ikon /><b>{LABEL.peran[p].split(' ')[0]}</b><small>{ket}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <button className="tombol besar">Masuk ke demo</button>
             {ADA_SERVER && <button type="button" className="tombol sekunder besar jarak" onClick={keluarModeDemo}>Kembali ke login asli</button>}
           </>
         ) : (
@@ -53,17 +79,22 @@ export default function Masuk({ onMasuk }) {
             </div>
             {mode === 'daftar' && <label>Nama lengkap<input required value={nama} onChange={(e) => setNama(e.target.value)} /></label>}
             <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-            <label>Kata sandi<input type="password" required minLength={6} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} value={sandi} onChange={(e) => setSandi(e.target.value)} /></label>
-            <button className="tombol besar" disabled={proses}>{proses ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Daftar'}</button>
+            <label>Kata sandi
+              <span className="input-sandi">
+                <input type={lihatSandi ? 'text' : 'password'} required minLength={6} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} value={sandi} onChange={(e) => setSandi(e.target.value)} />
+                <button type="button" onClick={() => setLihatSandi(!lihatSandi)} aria-label={lihatSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}>{lihatSandi ? <EyeOff /> : <Eye />}</button>
+              </span>
+            </label>
+            <button className="tombol besar" disabled={proses}>{proses ? <span className="putar" /> : null}{proses ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat akun'}</button>
             {mode === 'daftar' && <p className="redup kecil">Akun baru berperan mahasiswa. Peran petugas/pengelola diberikan oleh admin.</p>}
             <div className="pemisah"><span>atau</span></div>
             <button type="button" className="tombol sekunder besar" onClick={masukModeDemo}>Coba tanpa daftar (mode demo)</button>
             <p className="redup kecil tengah">Mode demo memakai data contoh dan tidak tersimpan ke server.</p>
           </>
         )}
-        {pesan && <p className="peringatan">{pesan}</p>}
+        {pesan && <p className={sukses ? 'info' : 'peringatan'}>{pesan}</p>}
       </form>
-      <TombolPasang />
+      <div className="bawah-masuk"><TombolPasang /></div>
     </div>
   );
 }

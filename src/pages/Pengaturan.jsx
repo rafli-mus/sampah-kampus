@@ -37,8 +37,10 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
   return (
     <div>
       <form className="kartu" onSubmit={simpan}>
-        <h2>Profil</h2>
-        <p className="redup kecil">{profil.email || ''} · {LABEL.peran[profil.peran]}</p>
+        <div className="profil-kepala">
+          <span className="avatar">{(profil.nama || '?').split(' ').map((k) => k[0]).slice(0, 2).join('').toUpperCase()}</span>
+          <div><b>{profil.nama}</b><small className="redup">{profil.email || 'Akun demo'}</small><span className="chip-peran kecil">{LABEL.peran[profil.peran]}</span></div>
+        </div>
         <label>Nama<input required value={nama} onChange={(e) => setNama(e.target.value)} /></label>
         <label>Kontak (opsional)<input value={kontak} onChange={(e) => setKontak(e.target.value)} placeholder="No. HP" /></label>
         <button className="tombol">Simpan profil</button>
@@ -58,11 +60,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
           {s?.berjalan ? 'Menyinkron…' : 'Sinkron sekarang'}</button>}
       </section>
 
-      <section className="kartu">
-        <h2>Pasang di HP</h2>
-        <TombolPasang />
-        <p className="kecil">Buka alamat aplikasi di Chrome → menu ⋮ → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>. Setelah masuk sekali saat online, aplikasi bisa dipakai tanpa internet.</p>
-      </section>
+      <TombolPasang />
 
       <div className="baris-tombol">
         {MODE_DEMO && <button className="tombol sekunder" onClick={resetDemo}>Reset data demo</button>}
