@@ -76,8 +76,8 @@ export default function Beranda({ profil }) {
         <ChevronRight className="panah" />
       </Link>
 
-      <div className="judul-bagian"><h2>Menu</h2></div>
-      <div className="grid-menu">
+      <div className="judul-bagian menu-beranda"><h2>Menu</h2></div>
+      <div className="grid-menu menu-beranda">
         {staf && <Menu ke="/lapor" Ikon={Megaphone} warna="merah" judul="Lapor masalah" ket="Tempat sampah bermasalah" />}
         {staf && <Menu ke="/timbulan" Ikon={Scale} warna="biru" judul="Timbulan" ket="Catat berat sampah" />}
         {staf && <Menu ke="/survei" Ikon={MapPin} warna="toska" judul="Survei lokasi" ket="Ketersediaan & pilah" />}
@@ -86,8 +86,10 @@ export default function Beranda({ profil }) {
         {!staf && <Menu ke="/info" Ikon={CalendarDays} warna="biru" judul="Jadwal & info" ket="Jadwal angkut sampah" />}
       </div>
 
-      <Jadwal />
-      <Pengumuman pengelola={pengelola} />
+      <div className="grid-dua">
+        <Jadwal />
+        <Pengumuman pengelola={pengelola} />
+      </div>
       <KakiMerek />
     </div>
   );

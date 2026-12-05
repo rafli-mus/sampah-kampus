@@ -81,13 +81,14 @@ export default function Dashboard() {
       </div>
 
       <div className="judul-bagian"><h2>Laporan warga</h2></div>
-      <div className="grid-angka">
+      <div className="grid-angka empat">
         <Angka Ikon={Inbox} warna="merah" nilai={h.lap.baru} label="Laporan baru" status={h.lap.baru ? 'serius' : null} />
         <Angka Ikon={Hourglass} warna="emas" nilai={h.lap.diproses} label="Sedang diproses" />
         <Angka Ikon={CircleCheck} warna="hijau" nilai={h.lap.selesai} label="Selesai" />
         <Angka Ikon={Timer} warna="toska" nilai={h.rataJam === null ? '-' : h.rataJam < 48 ? h.rataJam + ' jam' : Math.round(h.rataJam / 24) + ' hari'} label="Rata-rata penanganan" />
       </div>
 
+      <div className="grid-dua">
       <section className="kartu">
         <div className="kepala-kartu"><ClipboardCheck /><h2>Kondisi tempat sampah</h2><small>Inspeksi terakhir</small></div>
         <div className="grafik pendek">
@@ -101,6 +102,17 @@ export default function Dashboard() {
         </div>
         <p className="catatan-grafik">{h.belumDiinspeksi} unit belum pernah diinspeksi · {h.salahPilah} unit terakhir ditemukan salah pilah.</p>
       </section>
+
+      <section className="kartu">
+        <div className="kepala-kartu"><Trophy /><h2>Lokasi sampah terbanyak</h2><small>{rentang} minggu</small></div>
+        <div className="grafik" style={{ height: Math.max(170, 40 + h.peringkat.length * 30) }}>
+          <Bar data={{
+            labels: h.peringkat.map(([n]) => n),
+            datasets: [{ label: 'Berat (kg)', data: h.peringkat.map(([, kg]) => +kg.toFixed(1)), backgroundColor: '#0d8a43', borderRadius: 6, barThickness: 18 }]
+          }} options={opsiBar('kg', false, true)} />
+        </div>
+      </section>
+      </div>
 
       <section className="kartu">
         <div className="kepala-kartu">
@@ -124,15 +136,6 @@ export default function Dashboard() {
         </p>
       </section>
 
-      <section className="kartu">
-        <div className="kepala-kartu"><Trophy /><h2>Lokasi sampah terbanyak</h2><small>{rentang} minggu</small></div>
-        <div className="grafik" style={{ height: 40 + h.peringkat.length * 30 }}>
-          <Bar data={{
-            labels: h.peringkat.map(([n]) => n),
-            datasets: [{ label: 'Berat (kg)', data: h.peringkat.map(([, kg]) => +kg.toFixed(1)), backgroundColor: '#0d8a43', borderRadius: 6, barThickness: 18 }]
-          }} options={opsiBar('kg', false, true)} />
-        </div>
-      </section>
 
       <section className="kartu">
         <div className="kepala-kartu"><IkonPeta /><h2>Peta kondisi</h2></div>

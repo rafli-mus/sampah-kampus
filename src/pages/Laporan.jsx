@@ -6,6 +6,7 @@ import { STAF, PENGELOLA, LABEL, formatWaktu } from '../konstanta';
 import { ubahStatusLaporan } from '../data';
 import JudulHalaman from '../components/JudulHalaman';
 import Kosong from '../components/Kosong';
+import Tabel, { AlatTabel } from '../components/Tabel';
 
 const IKON = { penuh: [Trash2, 'emas'], rusak: [Wrench, 'merah'], berserakan: [Sparkles, 'toska'], salah_pilah: [Recycle, 'biru'], lainnya: [Ellipsis, 'hijau'] };
 const FILTER = [['aktif', 'Belum selesai'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['selesai', 'Selesai'], ['semua', 'Semua']];
@@ -14,6 +15,7 @@ export default function Laporan({ profil }) {
   const staf = STAF.includes(profil.peran);
   const pengelola = PENGELOLA.includes(profil.peran);
   const [filter, setFilter] = useState(staf ? 'aktif' : 'semua');
+  const [cari, setCari] = useState('');
 
   const daftar = useLiveQuery(async () => {
     const [lap, tempat, lokasi] = await Promise.all([db.laporan.orderBy('waktu').reverse().toArray(), db.tempat_sampah.toArray(), db.lokasi.toArray()]);
@@ -25,7 +27,8 @@ export default function Laporan({ profil }) {
   }, [staf, profil.id]);
 
   const cocok = (l, f) => f === 'semua' || (f === 'aktif' ? l.status !== 'selesai' : l.status === f);
-  const tampil = daftar?.filter((l) => cocok(l, filter));
+  const q = cari.trim().toLowerCase();
+  const tampil = daftar?.filter((l) => cocok(l, filter) && (!q || [l.lokasi, l.kode, l.catatan, LABEL.masalah[l.jenis_masalah]].some((x) => x?.toLowerCase().includes(q))));
 
   async function ubah(id, status) {
     try { await ubahStatusLaporan(id, status, profil.id); }
@@ -44,35 +47,31 @@ export default function Laporan({ profil }) {
             </button>
           ))}
         </div>
-        {tampil?.length === 0 && <Kosong Ikon={Inbox} judul="Tidak ada laporan" ket={filter === 'aktif' ? 'Semua laporan sudah ditangani.' : 'Belum ada laporan pada kategori ini.'} />}
-        <ul className="daftar-laporan">
-          {tampil?.map((l) => {
-            const [Ikon, warna] = IKON[l.jenis_masalah] || IKON.lainnya;
-            return (
-              <li key={l.id}>
-                <span className={'ikon-bulat ' + warna}><Ikon /></span>
-                <div className="isi">
-                  <div className="baris-judul">
-                    <b>{LABEL.masalah[l.jenis_masalah]}</b>
-                    <span className={'status ' + l.status}>{LABEL.status[l.status]}</span>
-                  </div>
-                  <div className="lokasi"><MapPin /><span>{l.lokasi}</span>{l.kode && <code>{l.kode}</code>}</div>
-                  {l.catatan && <p>{l.catatan}</p>}
-                  <div className="meta">
-                    <Clock />{formatWaktu(l.waktu)}
-                    {l.sinkron === 0 && <span className="tunda" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 6 }}><CloudUpload />menunggu sinkron</span>}
-                  </div>
-                  {pengelola && l.status !== 'selesai' && l.sinkron !== 0 && (
-                    <div className="baris-tombol">
-                      {l.status === 'baru' && <button className="tombol garis kecil" onClick={() => ubah(l.id, 'diproses')}><Play /> Proses</button>}
-                      <button className="tombol kecil" onClick={() => ubah(l.id, 'selesai')}><Check /> Selesai</button>
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <AlatTabel cari={cari} setCari={setCari} placeholder="Cari lokasi, kode QR, atau catatan" />
+        <Tabel
+          baris={tampil}
+          kosong={<Kosong Ikon={Inbox} judul="Tidak ada laporan" ket={q ? 'Tidak ada yang cocok dengan pencarian.' : filter === 'aktif' ? 'Semua laporan sudah ditangani.' : 'Belum ada laporan pada kategori ini.'} />}
+          kolom={[
+            { kunci: 'masalah', label: 'Masalah', render: (l) => {
+              const [Ikon, warna] = IKON[l.jenis_masalah] || IKON.lainnya;
+              return <span className="sel-ikon"><span className={'ikon-bulat kecil ' + warna}><Ikon /></span><span><b>{LABEL.masalah[l.jenis_masalah]}</b>{l.catatan && <small className="redup">{l.catatan}</small>}</span></span>;
+            } },
+            { kunci: 'lokasi', label: 'Lokasi', render: (l) => <span className="sel-tumpuk"><span><MapPin size={14} className="redup" /> {l.lokasi || '–'}</span>{l.kode && <code>{l.kode}</code>}</span> },
+            { kunci: 'waktu', label: 'Waktu', lebar: 170, render: (l) => (
+              <span className="sel-tumpuk"><span><Clock size={14} className="redup" /> {formatWaktu(l.waktu)}</span>
+                {l.sinkron === 0 && <small className="tunda"><CloudUpload size={13} /> menunggu sinkron</small>}</span>
+            ) },
+            { kunci: 'status', label: 'Status', lebar: 120, render: (l) => <span className={'status ' + l.status}>{LABEL.status[l.status]}</span> },
+            ...(pengelola ? [{ kunci: 'aksi', label: 'Tindakan', lebar: 210, kelas: 'kanan', render: (l) => (
+              l.status !== 'selesai' && l.sinkron !== 0 ? (
+                <span className="aksi-baris">
+                  {l.status === 'baru' && <button className="tombol garis kecil" onClick={() => ubah(l.id, 'diproses')}><Play /> Proses</button>}
+                  <button className="tombol kecil" onClick={() => ubah(l.id, 'selesai')}><Check /> Selesai</button>
+                </span>
+              ) : <span className="redup kecil">–</span>
+            ) }] : [])
+          ]}
+        />
       </div>
     </div>
   );
