@@ -1,4 +1,4 @@
-import { supabase, MODE_DEMO } from './supabase';
+import { supabase } from './supabase';
 
 const KUNCI_PROFIL = 'sampah_kampus_profil';
 
@@ -21,25 +21,18 @@ export async function masuk(email, password) {
   return supabase.auth.signInWithPassword({ email, password });
 }
 
-// Mode demo: pilih nama dan peran sendiri, tanpa server.
-export function masukDemo(nama, peran) {
-  return simpanProfilLokal({ id: '00000000-0000-4000-8000-000000000001', nama, peran, demo: true });
-}
-
 export async function keluar() {
-  if (!MODE_DEMO) await supabase.auth.signOut();
+  await supabase.auth.signOut();
   simpanProfilLokal(null);
 }
 
 export async function idPengguna() {
-  if (MODE_DEMO) return profilLokal()?.id;
   const { data } = await supabase.auth.getSession();
   return data.session?.user.id;
 }
 
 // Ambil profil terbaru dari server bila online; bila gagal pakai salinan lokal.
 export async function ambilProfil() {
-  if (MODE_DEMO) return profilLokal();
   const { data: sesi } = await supabase.auth.getSession();
   if (!sesi.session) return simpanProfilLokal(null);
   const lokal = profilLokal();
@@ -52,9 +45,7 @@ export async function ambilProfil() {
 
 export async function ubahProfil(perubahan) {
   const lama = profilLokal();
-  if (!MODE_DEMO) {
-    const { error } = await supabase.from('profil').update(perubahan).eq('id', lama.id);
-    if (error) throw error;
-  }
+  const { error } = await supabase.from('profil').update(perubahan).eq('id', lama.id);
+  if (error) throw error;
   return simpanProfilLokal({ ...lama, ...perubahan });
 }

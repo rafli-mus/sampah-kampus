@@ -5,12 +5,11 @@ import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { muatDashboard, unduhCSV } from '../data';
 import { LABEL } from '../konstanta';
-import { MODE_DEMO } from '../supabase';
 import { SkeletonDashboard } from '../components/Skeleton';
 import JudulHalaman from '../components/JudulHalaman';
 import {
   ChartColumn, RefreshCw, Building2, Trash2, CircleCheck, Recycle, Tag, Gauge, Inbox, Hourglass, Timer,
-  ClipboardCheck, Scale, Map as IkonPeta, Download, FileSpreadsheet, Trophy, Info, TriangleAlert
+  ClipboardCheck, Scale, Map as IkonPeta, Download, FileSpreadsheet, Trophy, TriangleAlert
 } from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
@@ -70,7 +69,6 @@ export default function Dashboard() {
       <JudulHalaman Ikon={ChartColumn} judul="Dashboard" ket="Ringkasan kondisi sampah kampus UIMSYA">
         <button className="tombol garis kecil" onClick={muat} aria-label="Muat ulang"><RefreshCw /></button>
       </JudulHalaman>
-      {MODE_DEMO && <p className="info kecil"><Info /><span>Mode demo: angka di bawah berasal dari data contoh.</span></p>}
 
       <div className="judul-bagian"><h2>Sarana</h2></div>
       <div className="grid-angka">

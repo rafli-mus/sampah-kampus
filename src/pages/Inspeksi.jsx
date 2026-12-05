@@ -3,7 +3,6 @@ import PilihTempat from '../components/PilihTempat';
 import { simpanLokal } from '../sinkron';
 import { inspeksiTerakhir } from '../data';
 import { LABEL, formatWaktu } from '../konstanta';
-import { MODE_DEMO } from '../supabase';
 import Sukses from '../components/Sukses';
 import JudulHalaman from '../components/JudulHalaman';
 import { ClipboardCheck, Trash2, History, CircleCheck, Wrench, Droplets, CircleHelp } from 'lucide-react';
@@ -45,7 +44,7 @@ export default function Inspeksi({ profil }) {
   if (selesai) return (
     <>{judul}<Sukses judul="Inspeksi tersimpan">
       <p className="kode-besar">{selesai}</p>
-      <p className="redup">{MODE_DEMO ? 'Tersimpan di perangkat (mode demo).' : navigator.onLine ? 'Sedang dikirim ke server.' : 'Akan dikirim otomatis saat online.'}</p>
+      <p className="redup">{navigator.onLine ? 'Sedang dikirim ke server.' : 'Akan dikirim otomatis saat online.'}</p>
       <button className="tombol besar" onClick={() => setSelesai(null)}>Pindai berikutnya</button>
     </Sukses></>
   );

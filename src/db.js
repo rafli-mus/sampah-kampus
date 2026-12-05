@@ -1,7 +1,5 @@
 import Dexie from 'dexie';
-import { MODE_DEMO } from './supabase';
-
-export const db = new Dexie(MODE_DEMO ? 'sampah_kampus_demo' : 'sampah_kampus'); // data demo terpisah dari data asli
+export const db = new Dexie('sampah_kampus');
 
 // Kolom `sinkron`: 0 = belum terkirim, 1 = sudah (IndexedDB tidak bisa mengindeks boolean).
 db.version(1).stores({

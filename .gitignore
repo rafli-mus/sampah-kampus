@@ -7,3 +7,4 @@ qr/
 .vercel
 .env*
 supabase/.temp
+.superpowers/

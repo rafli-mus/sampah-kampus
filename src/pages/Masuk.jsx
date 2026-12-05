@@ -1,24 +1,15 @@
 import { useState } from 'react';
-import { MODE_DEMO, ADA_SERVER, masukModeDemo, keluarModeDemo } from '../supabase';
-import { masuk, daftar, masukDemo } from '../auth';
-import { LABEL } from '../konstanta';
+import { masuk, daftar } from '../auth';
 import TombolPasang from '../components/TombolPasang';
 import { LencanaLogo, TandaAir } from '../components/Logo';
 import KakiMerek from '../components/KakiMerek';
 import { ScanLine, WifiOff, ChartColumn, Eye, EyeOff, GraduationCap, Brush, Briefcase, Mail, UserRound, TriangleAlert, CircleCheck } from 'lucide-react';
-
-const PERAN_DEMO = [
-  ['mahasiswa', GraduationCap, 'Melapor masalah'],
-  ['petugas', Brush, 'Inspeksi & timbulan'],
-  ['pengelola', Briefcase, 'Dashboard & laporan']
-];
 
 export default function Masuk({ onMasuk }) {
   const [mode, setMode] = useState('masuk');
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [sandi, setSandi] = useState('');
-  const [peran, setPeran] = useState('petugas');
   const [pesan, setPesan] = useState('');
   const [proses, setProses] = useState(false);
   const [sukses, setSukses] = useState(false);
@@ -27,7 +18,6 @@ export default function Masuk({ onMasuk }) {
   async function kirim(e) {
     e.preventDefault();
     setPesan(''); setSukses(false);
-    if (MODE_DEMO) { masukDemo(nama.trim() || 'Pengguna Demo', peran); return onMasuk(); }
     if (!navigator.onLine) return setPesan('Masuk pertama kali membutuhkan internet.');
     setProses(true);
     const { data, error } = mode === 'masuk' ? await masuk(email, sandi) : await daftar(email, sandi, nama);
@@ -57,25 +47,6 @@ export default function Masuk({ onMasuk }) {
       </header>
 
       <form className="kartu kartu-masuk" onSubmit={kirim}>
-        {MODE_DEMO ? (
-          <>
-            <h2>Selamat datang</h2>
-            <p className="redup kecil">Mode demo memakai data contoh dan hanya tersimpan di perangkat ini.</p>
-            <label>Nama<span className="input-ikon"><UserRound /><input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" /></span></label>
-            <fieldset>
-              <legend>Masuk sebagai</legend>
-              <div className="pilih-peran">
-                {PERAN_DEMO.map(([p, Ikon, ket]) => (
-                  <button type="button" key={p} className={peran === p ? 'aktif' : ''} onClick={() => setPeran(p)} aria-pressed={peran === p}>
-                    <span><Ikon /></span><b>{LABEL.peran[p].split(' ')[0]}</b><small>{ket}</small>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <button className="tombol besar">Masuk ke demo</button>
-            {ADA_SERVER && <button type="button" className="tombol sekunder besar jarak" onClick={keluarModeDemo}>Kembali ke login asli</button>}
-          </>
-        ) : (
           <>
             <div className="tab">
               <button type="button" className={mode === 'masuk' ? 'aktif' : ''} onClick={() => setMode('masuk')}>Masuk</button>
@@ -91,11 +62,7 @@ export default function Masuk({ onMasuk }) {
             </label>
             <button className="tombol besar" disabled={proses}>{proses ? <span className="putar" /> : null}{proses ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat akun'}</button>
             {mode === 'daftar' && <p className="redup kecil">Akun baru berperan mahasiswa. Peran petugas/pengelola diberikan oleh admin.</p>}
-            <div className="pemisah"><span>atau</span></div>
-            <button type="button" className="tombol sekunder besar" onClick={masukModeDemo}>Coba tanpa daftar (mode demo)</button>
-            <p className="redup kecil tengah">Mode demo memakai data contoh dan tidak tersimpan ke server.</p>
           </>
-        )}
         {pesan && <p className={sukses ? 'info' : 'peringatan'} role="alert">{sukses ? <CircleCheck /> : <TriangleAlert />}<span>{pesan}</span></p>}
       </form>
       <div className="bawah-masuk"><TombolPasang /><KakiMerek /></div>

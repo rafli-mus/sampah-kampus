@@ -1,8 +1,7 @@
-import { supabase, MODE_DEMO } from './supabase';
+import { supabase } from './supabase';
 import { db, TABEL_ANTREAN } from './db';
 import { STAF } from './konstanta';
 import { profilLokal } from './auth';
-import { isiDataDemo } from './demo';
 
 // ---------- Status sinkron yang bisa dipantau komponen ----------
 let status = { online: navigator.onLine, tertunda: 0, berjalan: false, terakhir: null, galat: null };
@@ -28,7 +27,7 @@ export async function hitungTertunda() {
 
 // ---------- Tulis lokal dulu ----------
 export async function simpanLokal(tabel, baris) {
-  const data = { id: crypto.randomUUID(), ...baris, sinkron: MODE_DEMO ? 1 : 0 };
+  const data = { id: crypto.randomUUID(), ...baris, sinkron: 0 };
   await db[tabel].add(data);
   await hitungTertunda();
   sinkronkan(); // coba kirim langsung bila online
@@ -89,7 +88,7 @@ async function unduhRujukan() {
 let sedangJalan = null;
 
 export function sinkronkan() {
-  if (MODE_DEMO || !navigator.onLine) { hitungTertunda(); return Promise.resolve(); }
+  if (!navigator.onLine) { hitungTertunda(); return Promise.resolve(); }
   if (sedangJalan) return sedangJalan;
   setStatus({ berjalan: true, galat: null });
   sedangJalan = (async () => {
@@ -113,7 +112,6 @@ let sudahAktif = false;
 
 // Panggil sekali setelah pengguna masuk.
 export async function aktifkanSinkronOtomatis() {
-  if (MODE_DEMO) await isiDataDemo();
   if (sudahAktif) return sinkronkan();
   sudahAktif = true;
   window.addEventListener('online', () => { setStatus({ online: true }); sinkronkan(); });

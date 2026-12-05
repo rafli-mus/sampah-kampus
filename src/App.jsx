@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { House, Inbox, ChartColumn, UserRound, ScanLine, Scale, CalendarDays } from 'lucide-react';
 import { ambilProfil, profilLokal } from './auth';
-import { supabase, MODE_DEMO } from './supabase';
+import { supabase, ADA_SERVER } from './supabase';
 import { aktifkanSinkronOtomatis } from './sinkron';
 import { STAF, PENGELOLA } from './konstanta';
 import { tutupSplash } from './splash';
@@ -33,8 +33,8 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (!ADA_SERVER) return;
     muatProfil();
-    if (MODE_DEMO) return;
     const { data } = supabase.auth.onAuthStateChange((ev) => {
       if (ev === 'SIGNED_OUT') setProfil(null);
     });
@@ -44,6 +44,7 @@ export default function App() {
   const tampil = siap || profil;
   useEffect(() => { if (tampil) tutupSplash(); }, [tampil]);
 
+  if (!ADA_SERVER) return <KonfigurasiKurang />;
   if (!tampil) return null; // layar pembuka masih tampil
   if (!profil) return <Masuk onMasuk={muatProfil} />;
 
@@ -51,6 +52,16 @@ export default function App() {
     <BrowserRouter>
       <Kerangka profil={profil} setProfil={setProfil} />
     </BrowserRouter>
+  );
+}
+
+function KonfigurasiKurang() {
+  useEffect(() => { tutupSplash(); }, []);
+  return (
+    <div className="kartu" style={{ maxWidth: 520, margin: '15vh auto', textAlign: 'center' }}>
+      <h2>Aplikasi belum dihubungkan ke server</h2>
+      <p className="redup">Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> di file <code>.env</code>, lalu jalankan ulang.</p>
+    </div>
   );
 }
 

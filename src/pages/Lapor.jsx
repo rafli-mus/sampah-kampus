@@ -4,7 +4,6 @@ import PilihTempat from '../components/PilihTempat';
 import { InfoTempat } from './Inspeksi';
 import { simpanLokal } from '../sinkron';
 import { LABEL } from '../konstanta';
-import { MODE_DEMO } from '../supabase';
 import Sukses from '../components/Sukses';
 import JudulHalaman from '../components/JudulHalaman';
 import { Megaphone, Trash2, Wrench, Sparkles, Recycle, Ellipsis, Send } from 'lucide-react';
@@ -36,7 +35,7 @@ export default function Lapor({ profil }) {
 
   if (terkirim) return (
     <>{judul}<Sukses judul="Terima kasih!">
-      <p>Laporan Anda {MODE_DEMO ? 'tersimpan' : navigator.onLine ? 'terkirim' : 'tersimpan dan akan dikirim saat online'}.</p>
+      <p>Laporan Anda {navigator.onLine ? 'terkirim' : 'tersimpan dan akan dikirim saat online'}.</p>
       <div className="baris-tombol">
         <Link to="/laporan" className="tombol sekunder">Lihat laporan</Link>
         <button className="tombol" onClick={() => { setTerkirim(false); setTempat(null); setMasalah(''); setCatatan(''); }}>Lapor lagi</button>

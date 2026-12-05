@@ -1,4 +1,4 @@
-// Data contoh untuk uji coba. Dipakai oleh mode demo dan oleh
+// Data contoh untuk uji coba. Dipakai oleh
 // scripts/buat-data-awal.js untuk menghasilkan supabase/data_awal.sql.
 // GANTI dengan data lokasi dan koordinat UIMSYA yang sebenarnya.
 

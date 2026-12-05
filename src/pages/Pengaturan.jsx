@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Wifi, WifiOff, CloudUpload, Clock, RefreshCw, LogOut, RotateCcw, Save, UserRound, Phone, TriangleAlert, Info, ShieldCheck } from 'lucide-react';
+import { Wifi, WifiOff, CloudUpload, Clock, RefreshCw, LogOut, Save, UserRound, Phone, TriangleAlert, ShieldCheck } from 'lucide-react';
 import { useStatusSinkron } from '../components/StatusSinkron';
 import { sinkronkan } from '../sinkron';
 import { keluar, ubahProfil } from '../auth';
@@ -8,7 +8,6 @@ import { LABEL, formatWaktu } from '../konstanta';
 import TombolPasang from '../components/TombolPasang';
 import KakiMerek from '../components/KakiMerek';
 import { LOGO_URL } from '../components/Logo';
-import { MODE_DEMO, ADA_SERVER, keluarModeDemo } from '../supabase';
 
 export default function Pengaturan({ profil, onUbah, onKeluar }) {
   const s = useStatusSinkron();
@@ -25,16 +24,8 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
     if (s?.tertunda && !confirm(`${s.tertunda} data belum terkirim dan akan HILANG bila keluar. Tetap keluar?`)) return;
     if (!s?.tertunda && !confirm('Keluar dari aplikasi?')) return;
     await keluar();
-    if (!MODE_DEMO) await Promise.all(db.tables.map((t) => t.clear())); // jangan tinggalkan data di perangkat bersama
-    if (MODE_DEMO && ADA_SERVER) return keluarModeDemo(); // kembali ke login asli
+    await Promise.all(db.tables.map((t) => t.clear())); // jangan tinggalkan data di perangkat bersama
     onKeluar();
-  }
-
-  async function resetDemo() {
-    if (!confirm('Hapus semua data demo dan mulai ulang?')) return;
-    await db.delete();
-    await keluar();
-    location.reload();
   }
 
   const inisial = (profil.nama || '?').split(' ').filter(Boolean).map((k) => k[0]).slice(0, 2).join('').toUpperCase();
@@ -46,7 +37,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
         <div className="isi-profil">
           <div className="profil-kepala">
             <span className="avatar">{inisial}</span>
-            <div><b>{profil.nama}</b><small className="redup">{profil.email || 'Akun demo'}</small></div>
+            <div><b>{profil.nama}</b><small className="redup">{profil.email}</small></div>
           </div>
           <span className="chip-peran kecil"><ShieldCheck size={13} />{LABEL.peran[profil.peran]}</span>
           <label>Nama<span className="input-ikon"><UserRound /><input required value={nama} onChange={(e) => setNama(e.target.value)} /></span></label>
@@ -57,24 +48,21 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
 
       <section className="kartu">
         <div className="kepala-kartu"><RefreshCw /><h2>Sinkronisasi</h2></div>
-        {MODE_DEMO ? (
-          <p className="info" style={{ marginBottom: 0 }}><Info /><span>{ADA_SERVER ? 'Mode demo: data contoh, hanya di perangkat ini. Keluar untuk kembali ke login asli.' : 'Mode demo: data hanya tersimpan di perangkat ini. Hubungkan Supabase (lihat README) untuk memakai server.'}</span></p>
-        ) : s && (
+        {s && (
           <ul className="daftar-info">
             <li>{s.online ? <Wifi /> : <WifiOff />}<span>Koneksi</span><b><i className={'titik' + (s.online ? '' : ' mati')} />{s.online ? 'Online' : 'Offline'}</b></li>
             <li><CloudUpload /><span>Menunggu dikirim</span><b>{s.tertunda}</b></li>
             <li><Clock /><span>Sinkron terakhir</span><b>{formatWaktu(s.terakhir)}</b></li>
           </ul>
         )}
-        {!MODE_DEMO && s?.galat && <p className="peringatan"><TriangleAlert /><span>{s.galat}</span></p>}
-        {!MODE_DEMO && <button className="tombol sekunder besar jarak" disabled={!s?.online || s?.berjalan} onClick={() => sinkronkan()}>
+        {s?.galat && <p className="peringatan"><TriangleAlert /><span>{s.galat}</span></p>}
+        {<button className="tombol sekunder besar jarak" disabled={!s?.online || s?.berjalan} onClick={() => sinkronkan()}>
           <RefreshCw className={s?.berjalan ? 'berputar' : ''} />{s?.berjalan ? 'Menyinkron…' : 'Sinkron sekarang'}</button>}
       </section>
 
       <TombolPasang />
 
       <div className="baris-tombol">
-        {MODE_DEMO && <button className="tombol garis" onClick={resetDemo}><RotateCcw /> Reset demo</button>}
         <button className="tombol bahaya" onClick={prosesKeluar}><LogOut /> Keluar</button>
       </div>
       <KakiMerek versi="1.1" />
