@@ -189,3 +189,10 @@ label.centang input { width: 22px; height: 22px; margin: 0; accent-color: var(--
 .jarak { margin-top: 10px; }
 .pemisah { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--redup); font-size: .85rem; }
 .pemisah::before, .pemisah::after { content: ''; flex: 1; height: 1px; background: var(--garis); }
+.kotak-pasang {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fff; border: 1px solid var(--garis); border-radius: var(--radius);
+  padding: 12px 14px; margin: 14px 0; text-align: left;
+}
+.kotak-pasang > div { display: flex; flex-direction: column; gap: 2px; }
+.petunjuk-pasang { flex-basis: 100%; margin: 0; background: var(--hijau-muda); color: var(--hijau-tua); padding: 10px; border-radius: 10px; }

@@ -4,6 +4,7 @@ import { sinkronkan } from '../sinkron';
 import { keluar, ubahProfil } from '../auth';
 import { db } from '../db';
 import { LABEL, formatWaktu } from '../konstanta';
+import TombolPasang from '../components/TombolPasang';
 import { MODE_DEMO, ADA_SERVER, keluarModeDemo } from '../supabase';
 
 export default function Pengaturan({ profil, onUbah, onKeluar }) {
@@ -59,6 +60,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
 
       <section className="kartu">
         <h2>Pasang di HP</h2>
+        <TombolPasang />
         <p className="kecil">Buka alamat aplikasi di Chrome → menu ⋮ → <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>. Setelah masuk sekali saat online, aplikasi bisa dipakai tanpa internet.</p>
       </section>
 

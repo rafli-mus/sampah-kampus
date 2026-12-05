@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
 import { buatPengumuman } from '../data';
+import TombolPasang from '../components/TombolPasang';
 
 export default function Beranda({ profil }) {
   const staf = STAF.includes(profil.peran);
@@ -24,6 +25,8 @@ export default function Beranda({ profil }) {
         <h1>Halo, {profil.nama?.split(' ')[0]}</h1>
         <p className="redup">{LABEL.peran[profil.peran]}</p>
       </div>
+
+      <TombolPasang />
 
       <div className="grid-menu">
         {staf && <Link to="/inspeksi" className="menu-besar hijau"><span>📋</span>Inspeksi</Link>}

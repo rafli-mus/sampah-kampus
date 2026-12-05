@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import './pasang'; // dipasang lebih awal agar tawaran pasang tidak terlewat
 import App from './App';
 import './styles.css';
 

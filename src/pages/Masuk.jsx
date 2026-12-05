@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MODE_DEMO, ADA_SERVER, masukModeDemo, keluarModeDemo } from '../supabase';
 import { masuk, daftar, masukDemo } from '../auth';
 import { LABEL } from '../konstanta';
+import TombolPasang from '../components/TombolPasang';
 
 export default function Masuk({ onMasuk }) {
   const [mode, setMode] = useState('masuk');
@@ -62,6 +63,7 @@ export default function Masuk({ onMasuk }) {
         )}
         {pesan && <p className="peringatan">{pesan}</p>}
       </form>
+      <TombolPasang />
     </div>
   );
 }
