@@ -4,3 +4,5 @@ dist
 .env.local
 qr/
 .env.supabase
+.vercel
+.env*

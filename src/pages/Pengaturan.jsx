@@ -4,7 +4,7 @@ import { sinkronkan } from '../sinkron';
 import { keluar, ubahProfil } from '../auth';
 import { db } from '../db';
 import { LABEL, formatWaktu } from '../konstanta';
-import { MODE_DEMO } from '../supabase';
+import { MODE_DEMO, ADA_SERVER, keluarModeDemo } from '../supabase';
 
 export default function Pengaturan({ profil, onUbah, onKeluar }) {
   const s = useStatusSinkron();
@@ -22,6 +22,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
     if (!s?.tertunda && !confirm('Keluar dari aplikasi?')) return;
     await keluar();
     if (!MODE_DEMO) await Promise.all(db.tables.map((t) => t.clear())); // jangan tinggalkan data di perangkat bersama
+    if (MODE_DEMO && ADA_SERVER) return keluarModeDemo(); // kembali ke login asli
     onKeluar();
   }
 
@@ -44,7 +45,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
 
       <section className="kartu">
         <h2>Sinkronisasi</h2>
-        {MODE_DEMO ? <p className="info">Mode demo: data hanya tersimpan di perangkat ini. Hubungkan Supabase (lihat README) untuk memakai server.</p> : s && (
+        {MODE_DEMO ? <p className="info">{ADA_SERVER ? 'Mode demo: data contoh, hanya di perangkat ini. Keluar untuk kembali ke login asli.' : 'Mode demo: data hanya tersimpan di perangkat ini. Hubungkan Supabase (lihat README) untuk memakai server.'}</p> : s && (
           <ul className="daftar">
             <li>Koneksi: <b>{s.online ? 'Online' : 'Offline'}</b></li>
             <li>Menunggu dikirim: <b>{s.tertunda}</b></li>

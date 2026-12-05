@@ -186,3 +186,6 @@ label.centang input { width: 22px; height: 22px; margin: 0; accent-color: var(--
 @media (min-width: 700px) {
   .grid-menu { grid-template-columns: repeat(3, 1fr); }
 }
+.jarak { margin-top: 10px; }
+.pemisah { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--redup); font-size: .85rem; }
+.pemisah::before, .pemisah::after { content: ''; flex: 1; height: 1px; background: var(--garis); }

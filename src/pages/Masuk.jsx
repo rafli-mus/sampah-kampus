@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MODE_DEMO } from '../supabase';
+import { MODE_DEMO, ADA_SERVER, masukModeDemo, keluarModeDemo } from '../supabase';
 import { masuk, daftar, masukDemo } from '../auth';
 import { LABEL } from '../konstanta';
 
@@ -34,7 +34,7 @@ export default function Masuk({ onMasuk }) {
       <form className="kartu" onSubmit={kirim}>
         {MODE_DEMO ? (
           <>
-            <p className="info">Mode demo: Supabase belum dihubungkan. Data hanya tersimpan di perangkat ini. Pilih peran untuk mencoba fitur yang berbeda.</p>
+            <p className="info">Mode demo: memakai data contoh, hanya tersimpan di perangkat ini. Pilih peran untuk mencoba fitur yang berbeda.</p>
             <label>Nama<input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" /></label>
             <label>Peran
               <select value={peran} onChange={(e) => setPeran(e.target.value)}>
@@ -42,6 +42,7 @@ export default function Masuk({ onMasuk }) {
               </select>
             </label>
             <button className="tombol besar">Masuk</button>
+            {ADA_SERVER && <button type="button" className="tombol sekunder besar jarak" onClick={keluarModeDemo}>Kembali ke login asli</button>}
           </>
         ) : (
           <>
@@ -54,6 +55,9 @@ export default function Masuk({ onMasuk }) {
             <label>Kata sandi<input type="password" required minLength={6} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} value={sandi} onChange={(e) => setSandi(e.target.value)} /></label>
             <button className="tombol besar" disabled={proses}>{proses ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Daftar'}</button>
             {mode === 'daftar' && <p className="redup kecil">Akun baru berperan mahasiswa. Peran petugas/pengelola diberikan oleh admin.</p>}
+            <div className="pemisah"><span>atau</span></div>
+            <button type="button" className="tombol sekunder besar" onClick={masukModeDemo}>Coba tanpa daftar (mode demo)</button>
+            <p className="redup kecil tengah">Mode demo memakai data contoh dan tidak tersimpan ke server.</p>
           </>
         )}
         {pesan && <p className="peringatan">{pesan}</p>}
