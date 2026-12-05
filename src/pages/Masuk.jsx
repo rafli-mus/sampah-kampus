@@ -61,6 +61,7 @@ export default function Masuk({ onMasuk }) {
       <aside className="panel-merek">
         <div className="panel-merek-isi">
           <LencanaLogo ukuran={72} />
+          <p className="judul-hp"><b>Sampah Kampus</b><span>UIMSYA Blokagung</span></p>
           <p className="nama-kampus">Universitas KH. Mukhtar Syafaat<span>Blokagung · Banyuwangi</span></p>
           <h1>Sistem Informasi Pengelolaan Sampah Kampus</h1>
           <p className="tagline">Pendataan, inspeksi, dan pelaporan sampah kampus yang rapi, cepat, dan transparan.</p>
