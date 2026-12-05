@@ -777,7 +777,20 @@ legend { font-weight: 650; font-size: .9rem; margin-bottom: 8px; color: var(--te
   .catatan-aman { display: none; }
   .kaki-hp { display: block; text-align: center; margin: 22px auto 0; font-size: .72rem; color: var(--redup); }
 }
-@keyframes naik { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Animasi masuk tanpa bergeser ke bawah: geser ke bawah sempat memunculkan scrollbar saat halaman dibuka */
+@keyframes naik { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.kartu-masuk { transform-origin: 50% 100%; }
+/* HP pendek (mis. 360x640): rapatkan agar tidak perlu menggulir */
+@media (max-width: 899px) and (max-height: 740px) {
+  .panel-merek { padding-top: calc(22px + env(safe-area-inset-top)); padding-bottom: 30px; }
+  .panel-merek .lencana-logo { width: 64px !important; height: 64px !important; }
+  .judul-hp { margin-top: 12px; }
+  .judul-hp b { font-size: 1.45rem; }
+  .kartu-masuk { padding-top: 24px; }
+  .kartu-masuk::before { margin-bottom: 14px; }
+  .kepala-masuk { margin-bottom: 16px; }
+  .kaki-hp { margin-top: 14px; }
+}
 
 /* Halaman masuk desktop: panel merek berpola + kartu formulir terangkat */
 .merek-form { display: none; }
