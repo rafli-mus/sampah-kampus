@@ -13,12 +13,33 @@ export function profilLokal() {
   try { return JSON.parse(localStorage.getItem(KUNCI_PROFIL)); } catch { return null; }
 }
 
-export async function daftar(email, password, nama) {
-  return supabase.auth.signUp({ email, password, options: { data: { nama } } });
+// Masuk dengan Google. Setelah kembali dari Google, sesi dibaca otomatis oleh supabase-js.
+export function masukGoogle() {
+  return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
 }
 
-export async function masuk(email, password) {
-  return supabase.auth.signInWithPassword({ email, password });
+// Kirim kode 6 digit ke email. Akun baru dibuat otomatis (peran mahasiswa).
+export function kirimKode(email) {
+  return supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+}
+
+export function verifikasiKode(email, token) {
+  return supabase.auth.verifyOtp({ email, token, type: 'email' });
+}
+
+export function masukSandi(email, sandi) {
+  return supabase.auth.signInWithPassword({ email, password: sandi });
+}
+
+// Ganti email: kode dikirim ke email baru, lalu dikonfirmasi dengan konfirmasiGantiEmail.
+export function mintaGantiEmail(baru) {
+  return supabase.auth.updateUser({ email: baru });
+}
+
+export async function konfirmasiGantiEmail(baru, token) {
+  const hasil = await supabase.auth.verifyOtp({ email: baru, token, type: 'email_change' });
+  if (!hasil.error) simpanProfilLokal({ ...profilLokal(), email: baru });
+  return hasil;
 }
 
 export async function keluar() {

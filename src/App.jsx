@@ -37,6 +37,7 @@ export default function App() {
     muatProfil();
     const { data } = supabase.auth.onAuthStateChange((ev) => {
       if (ev === 'SIGNED_OUT') setProfil(null);
+      if (ev === 'SIGNED_IN') setTimeout(muatProfil, 0); // mis. kembali dari login Google
     });
     return () => data.subscription.unsubscribe();
   }, []);
