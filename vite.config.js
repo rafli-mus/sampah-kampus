@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Port khusus agar tidak bentrok dengan proyek Vite lain di 5173
+  server: { port: 9999, strictPort: true },
+  preview: { port: 9999, strictPort: true },
   plugins: [
     react(),
     VitePWA({
