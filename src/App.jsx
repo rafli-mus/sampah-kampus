@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+
+// Di akar domain pakai URL biasa; di subfolder statis (GitHub Pages) pakai #/ agar muat ulang halaman tidak 404.
+const Router = import.meta.env.BASE_URL === '/' ? BrowserRouter : HashRouter;
 import { ambilProfil, profilLokal } from './auth';
 import { supabase, ADA_SERVER } from './supabase';
 import { aktifkanSinkronOtomatis } from './sinkron';
@@ -50,9 +53,9 @@ export default function App() {
   if (!profil) return <Masuk onMasuk={muatProfil} />;
 
   return (
-    <BrowserRouter>
+    <Router>
       <Rute profil={profil} setProfil={setProfil} />
-    </BrowserRouter>
+    </Router>
   );
 }
 

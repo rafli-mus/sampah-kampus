@@ -2,13 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// BASE: jalur tempat aplikasi dipasang, mis. BASE=/demo/sampah/ untuk portofolio GitHub Pages.
+const BASE = process.env.BASE || '/';
+
 export default defineConfig({
+  base: BASE,
   // Port khusus agar tidak bentrok dengan proyek Vite lain di 5173
   server: { port: 9999, strictPort: true },
   preview: { port: 9999, strictPort: true },
   plugins: [
     react(),
     VitePWA({
+      disable: BASE !== '/', // service worker hanya untuk pemasangan di akar domain
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'logo-uimsya.png'],
       manifest: {

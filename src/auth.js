@@ -15,7 +15,7 @@ export function profilLokal() {
 
 // Masuk dengan Google. Setelah kembali dari Google, sesi dibaca otomatis oleh supabase-js.
 export function masukGoogle() {
-  return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+  return supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + import.meta.env.BASE_URL } });
 }
 
 // Kirim kode 6 digit ke email. Akun baru dibuat otomatis (peran mahasiswa).
