@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  ScanLine, Megaphone, Scale, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck, Clock, Info as IkonInfo
+  ScanLine, Megaphone, Scale, Database, Users, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck, Clock, Info as IkonInfo
 } from 'lucide-react';
 import { db } from '../db';
 import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
@@ -82,6 +82,8 @@ export default function Beranda({ profil }) {
         {staf && <Menu ke="/timbulan" Ikon={Scale} warna="biru" judul="Timbulan" ket="Catat berat sampah" />}
         {staf && <Menu ke="/survei" Ikon={MapPin} warna="toska" judul="Survei lokasi" ket="Ketersediaan & pilah" />}
         {pengelola && <Menu ke="/dashboard" Ikon={ChartColumn} warna="hijau" judul="Dashboard" ket="Ringkasan & peta" />}
+        {pengelola && <Menu ke="/data" Ikon={Database} warna="toska" judul="Data kampus" ket="Lokasi, tempat sampah, jadwal" />}
+        {profil.peran === 'admin' && <Menu ke="/pengguna" Ikon={Users} warna="biru" judul="Pengguna" ket="Akun & peran" />}
         <Menu ke="/laporan" Ikon={Inbox} warna="emas" judul={staf ? 'Laporan masuk' : 'Laporan saya'} ket={staf ? 'Tindak lanjut laporan' : 'Pantau status laporan'} lencana={staf ? angka?.baru : 0} />
         {!staf && <Menu ke="/info" Ikon={CalendarDays} warna="biru" judul="Jadwal & info" ket="Jadwal angkut sampah" />}
       </div>

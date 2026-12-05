@@ -16,7 +16,8 @@ Dibangun mengikuti dokumen *Tutorial* dan *Panduan Membuat dan Mengelola Aplikas
 - **Offline-first:** semua isian disimpan di HP dulu, lalu terkirim otomatis saat online. Status tampil di pojok kanan atas (Tersinkron / Menunggu sinkron / Offline).
 - Kirim ulang tidak menggandakan data (id dibuat di HP, `ON CONFLICT DO NOTHING`).
 - Input kode manual bila kamera tidak bisa dipakai.
-- **Mode demo:** tanpa file `.env`, aplikasi berjalan dengan data contoh di HP saja. Cocok untuk presentasi atau mencoba alur sebelum Supabase siap.
+- **Masuk tanpa sandi:** Google atau kode 6 digit ke email. Akun petugas/pengelola dibuat admin dari halaman **Pengguna**.
+- **Admin:** halaman **Pengguna** (tambah akun, ubah peran, nonaktifkan) dan **Data kampus** (lokasi, tempat sampah, jadwal angkut, pengumuman).
 
 ## Struktur
 
@@ -25,35 +26,46 @@ supabase/
   skema_database_kampus.sql   tabel, enum, view, trigger profil otomatis
   keamanan_rls.sql            Row Level Security per peran (sudah diuji)
   data_awal.sql               data contoh lokasi & tempat sampah
+  migrasi_2026_12_05.sql      nama profil dari akun Google
+  functions/kelola-pengguna/  Edge Function admin (index.ts + aturan.js)
 src/
-  supabase.js  db.js  auth.js  sinkron.js  data.js  demo.js  dataContoh.js
-  components/  Pemindai, PilihTempat, StatusSinkron
-  pages/       Masuk, Beranda, Inspeksi, Lapor, Timbulan, Survei, Laporan, Dashboard, Pengaturan
+  supabase.js  db.js  auth.js  sinkron.js  data.js  dataKampus.js  pengguna.js  menu.js  galat.js  dataContoh.js
+  components/  Kerangka, Tabel, Dialog, Pemindai, PilihTempat, StatusSinkron
+  pages/       Masuk, Beranda, Inspeksi, Lapor, Timbulan, Survei, Laporan, Dashboard, DataKampus, Pengguna, Pengaturan
 scripts/
   buat-qr.js         QR + halaman stiker siap cetak (npm run qr)
   buat-data-awal.js  menghasilkan data_awal.sql dari src/dataContoh.js
 ```
 
-## Mencoba langsung (mode demo)
+## Menjalankan di komputer
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env   # isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY (publishable key)
+npm run dev            # http://localhost:9999
+npm test               # tes unit (Vitest)
 ```
 
-Buka alamat yang muncul, pilih nama dan peran, lalu coba. Contoh kode QR untuk input manual: `KAMPUS-KANTIN-01-001`.
+## Setup Supabase (sekali)
 
-## Menghubungkan ke Supabase (Langkah 1–2 tutorial)
-
-1. Buat proyek di supabase.com, lalu catat **Project URL** dan **anon public key** (Project Settings → API). Jangan memakai `service_role` key di aplikasi.
-2. Di **SQL Editor**, jalankan berurutan: `skema_database_kampus.sql`, lalu `keamanan_rls.sql`, lalu `data_awal.sql` (opsional, data contoh).
-3. Salin `.env.example` menjadi `.env`, lalu isi URL dan key.
-4. `npm run dev`, lalu daftar akun. Akun baru otomatis berperan **mahasiswa**. Naikkan peran lewat SQL Editor:
+1. **Database.** Di **SQL Editor**, jalankan berurutan: `skema_database_kampus.sql`, `keamanan_rls.sql`, `data_awal.sql` (opsional), lalu `migrasi_2026_12_05.sql`.
+2. **Edge Function.** **Edge Functions > Deploy a new function > Via editor**, beri nama `kelola-pengguna`. Isi `index.ts` dan tambahkan file `aturan.js` dari `supabase/functions/kelola-pengguna/`, lalu **Deploy**. Tanpa ini, halaman **Pengguna** menampilkan "Fungsi kelola-pengguna belum di-deploy".
+3. **Login Google.**
+   - Google Cloud Console > APIs & Services > Credentials > **Create OAuth client ID** (Web application).
+   - *Authorized redirect URI*: `https://<id-project>.supabase.co/auth/v1/callback`.
+   - Supabase **Authentication > Sign In / Providers > Google**: aktifkan, isi Client ID dan Client Secret.
+   - **Authentication > URL Configuration**: Site URL dan Redirect URLs berisi `http://localhost:9999` dan alamat produksi.
+4. **Email (kode masuk & ganti email).**
+   - Email bawaan Supabase hanya mengirim ke anggota tim project dan dibatasi beberapa per jam. Pasang SMTP sendiri di **Authentication > Emails > SMTP Settings** (misalnya Resend atau Gmail).
+   - **Authentication > Sign In / Providers > Email**: matikan **Secure email change** (kode hanya dikirim ke email baru).
+   - **Authentication > Emails > Templates**: pada **Magic Link** dan **Change Email Address**, tampilkan kode dengan `{{ .Token }}`.
+5. **Admin pertama.** **Authentication > Users > Add user > Create new user**, centang **Auto Confirm User**. Lalu di SQL Editor:
    ```sql
-   update profil set peran = 'admin' where id = (select id from auth.users where email = 'email@anda.com');
+   update profil set peran = 'admin' where id = (select id from auth.users where email = 'email-admin@contoh.com');
    ```
-   Admin dapat mengubah peran orang lain. Pengguna biasa tidak bisa menaikkan perannya sendiri.
-5. Saat uji coba, konfirmasi email bisa dimatikan sementara di Authentication → Providers → Email.
+   Masuk lewat "Masuk dengan kata sandi", lalu ganti email ke email asli di **Pengaturan akun > Email akun**.
+
+Admin dapat mengubah peran orang lain. Pengguna biasa tidak bisa menaikkan perannya sendiri.
 
 ### Data lokasi asli
 

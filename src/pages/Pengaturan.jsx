@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Wifi, WifiOff, CloudUpload, Clock, RefreshCw, LogOut, Save, UserRound, Phone, TriangleAlert, ShieldCheck } from 'lucide-react';
+import { Mail, KeyRound, CircleCheck, Wifi, WifiOff, CloudUpload, Clock, RefreshCw, LogOut, Save, UserRound, Phone, TriangleAlert, ShieldCheck } from 'lucide-react';
 import { useStatusSinkron } from '../components/StatusSinkron';
 import { sinkronkan } from '../sinkron';
-import { keluar, ubahProfil } from '../auth';
+import { keluar, ubahProfil, mintaGantiEmail, konfirmasiGantiEmail } from '../auth';
+import { terjemahGalat } from '../galat';
 import { db } from '../db';
 import { LABEL, formatWaktu } from '../konstanta';
 import TombolPasang from '../components/TombolPasang';
@@ -46,6 +47,8 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
         </div>
       </form>
 
+      <KartuEmail profil={profil} onUbah={onUbah} />
+
       <section className="kartu">
         <div className="kepala-kartu"><RefreshCw /><h2>Sinkronisasi</h2></div>
         {s && (
@@ -67,5 +70,72 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
       </div>
       <KakiMerek versi="1.1" />
     </div>
+  );
+}
+
+// Ganti email: kode verifikasi dikirim ke email baru, lalu dimasukkan di sini.
+function KartuEmail({ profil, onUbah }) {
+  const [baru, setBaru] = useState('');
+  const [kode, setKode] = useState('');
+  const [tahap, setTahap] = useState('isi'); // isi | kode
+  const [pesan, setPesan] = useState(null);
+  const [proses, setProses] = useState(false);
+
+  async function jalankan(fn) {
+    setPesan(null);
+    if (!navigator.onLine) { setPesan({ jenis: 'peringatan', teks: 'Butuh koneksi internet.' }); return false; }
+    setProses(true);
+    try {
+      const { error } = await fn();
+      if (error) { setPesan({ jenis: 'peringatan', teks: terjemahGalat(error.message) }); return false; }
+      return true;
+    } finally { setProses(false); }
+  }
+
+  async function kirimKode(e) {
+    e?.preventDefault();
+    const email = baru.trim().toLowerCase();
+    if (email === profil.email?.toLowerCase()) return setPesan({ jenis: 'peringatan', teks: 'Itu email Anda yang sekarang.' });
+    if (await jalankan(() => mintaGantiEmail(email))) {
+      setTahap('kode');
+      setPesan({ jenis: 'info', teks: `Kode dikirim ke ${email}. Cek juga folder spam.` });
+    }
+  }
+
+  async function konfirmasi(e) {
+    e.preventDefault();
+    const email = baru.trim().toLowerCase();
+    if (await jalankan(() => konfirmasiGantiEmail(email, kode.trim()))) {
+      onUbah({ ...profil, email });
+      setTahap('isi'); setBaru(''); setKode('');
+      setPesan({ jenis: 'info', teks: 'Email berhasil diganti.' });
+    }
+  }
+
+  return (
+    <section className="kartu">
+      <div className="kepala-kartu"><Mail /><h2>Email akun</h2></div>
+      <ul className="daftar-info"><li><Mail /><span>Email sekarang</span><b>{profil.email}</b></li></ul>
+      {tahap === 'isi' ? (
+        <form onSubmit={kirimKode}>
+          <label>Email baru<span className="input-ikon"><Mail /><input type="email" required value={baru} onChange={(e) => setBaru(e.target.value)} placeholder="nama@email.com" /></span></label>
+          <button className="tombol" disabled={proses}>{proses && <span className="putar" />}Kirim kode verifikasi</button>
+        </form>
+      ) : (
+        <form onSubmit={konfirmasi}>
+          <label>Kode verifikasi dari {baru.trim()}
+            <span className="input-ikon"><KeyRound />
+              <input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,10}" maxLength={10} value={kode} onChange={(e) => setKode(e.target.value.replace(/\D/g, ''))} placeholder="000000" autoFocus />
+            </span>
+          </label>
+          <div className="baris-tombol">
+            <button type="button" className="tombol garis" onClick={() => { setTahap('isi'); setPesan(null); setKode(''); }}>Batal</button>
+            <button type="button" className="tombol garis" disabled={proses} onClick={kirimKode}>Kirim ulang</button>
+            <button className="tombol" disabled={proses}>{proses && <span className="putar" />}Ganti email</button>
+          </div>
+        </form>
+      )}
+      {pesan && <p className={pesan.jenis} role="alert">{pesan.jenis === 'info' ? <CircleCheck /> : <TriangleAlert />}<span>{pesan.teks}</span></p>}
+    </section>
   );
 }
