@@ -20,9 +20,9 @@ export default function Kerangka({ profil, children }) {
   return (
     <div className="aplikasi">
       <aside className="sidebar" aria-label="Menu utama">
-        <NavLink to="/" className="sidebar-merek" aria-label="Beranda Sampah Kampus UIMSYA">
+        <NavLink to="/" className="sidebar-merek" aria-label="Beranda SiBersih UIMSYA">
           <Logo ukuran={38} alt="" />
-          <span><b>Sampah Kampus</b><small>UIMSYA Blokagung</small></span>
+          <span><b>SiBersih</b><small>UIMSYA Blokagung</small></span>
         </NavLink>
 
         <nav className="sidebar-nav">
@@ -51,7 +51,7 @@ export default function Kerangka({ profil, children }) {
         <header className="topbar">
           <NavLink to="/" className="topbar-merek" aria-label="Beranda">
             <Logo ukuran={32} alt="" />
-            <span><b>Sampah Kampus</b><small>UIMSYA Blokagung</small></span>
+            <span><b>SiBersih</b><small>UIMSYA Blokagung</small></span>
           </NavLink>
           <div className="remah" aria-label="Lokasi halaman">
             <span>{aktif?.grup || 'Utama'}</span><ChevronRight size={14} /><b>{aktif?.label || 'Beranda'}</b>

@@ -7,7 +7,7 @@ export default function KakiMerek({ versi }) {
       <Logo ukuran={34} alt="" />
       <span>
         <b>Universitas KH. Mukhtar Syafaat</b>
-        <span>Blokagung, Banyuwangi{versi ? ` · Sampah Kampus v${versi}` : ''}</span>
+        <span>Blokagung, Banyuwangi{versi ? ` · SiBersih v${versi}` : ''}</span>
       </span>
     </footer>
   );

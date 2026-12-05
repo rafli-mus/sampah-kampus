@@ -1,5 +1,5 @@
 /* =====================================================================
-   Sampah Kampus UIMSYA: tampilan
+   SiBersih UIMSYA: tampilan
    Warna diambil dari logo Universitas KH. Mukhtar Syafaat:
    hijau #0D9347, hijau tua #0F6735, biru #0E76BC, emas #CD9A33
    ===================================================================== */
@@ -751,17 +751,69 @@ legend { font-weight: 650; font-size: .9rem; margin-bottom: 8px; color: var(--te
 }
 .tabel td:first-child .sel-tumpuk { align-items: flex-start; }
 
-/* Halaman masuk di HP & tablet: ringkas, hanya logo dan nama aplikasi */
-.judul-hp { display: none; }
+/* Halaman masuk di HP & tablet: logo di latar hijau, formulir sebagai lembar bawah */
+.judul-hp, .kaki-hp { display: none; }
+.panel-merek .tanda-air { position: absolute; z-index: 0; right: -120px; bottom: -60px; width: 420px; opacity: .06; filter: brightness(0) invert(1); pointer-events: none; }
 @media (max-width: 899px) {
-  .panel-merek { align-items: center; text-align: center; padding: calc(36px + env(safe-area-inset-top)) 24px 52px; }
-  .panel-merek .lencana-logo { margin: 0 auto; }
+  .halaman-masuk { min-height: 100dvh; background: var(--gradasi-gelap); }
+  .panel-merek { flex: 1; justify-content: center; align-items: center; text-align: center; background: none; padding: calc(40px + env(safe-area-inset-top)) 24px 44px; }
+  .panel-merek .tanda-air { right: -110px; top: -70px; bottom: auto; width: 340px; }
+  .panel-merek .lencana-logo { margin: 0 auto; width: 84px !important; height: 84px !important; }
   .panel-merek .nama-kampus, .panel-merek h1, .panel-merek .tagline { display: none; }
-  .judul-hp { display: flex; flex-direction: column; gap: 4px; margin: 16px 0 0; }
-  .judul-hp b { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
-  .judul-hp span { font-size: .7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #e9c97c; }
-  .kartu-masuk { margin-top: -28px; }
-  .kepala-masuk { text-align: center; }
-  .kepala-masuk p { display: none; }
+  .judul-hp { display: flex; flex-direction: column; gap: 6px; margin: 18px 0 0; }
+  .judul-hp b { font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; }
+  .judul-hp span { font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #e9c97c; }
+  .panel-form { flex: 0 0 auto; padding: 0; }
+  .kartu-masuk {
+    max-width: none; margin: 0; border: 0; border-radius: 28px 28px 0 0;
+    padding: 30px 24px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .18); animation: naik .45s cubic-bezier(.2, .7, .3, 1) both;
+  }
+  .kartu-masuk > * { max-width: 420px; margin-left: auto; margin-right: auto; }
+  .kartu-masuk::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--garis); margin: -14px auto 20px; }
+  .kepala-masuk { text-align: center; margin-bottom: 22px; }
+  .kepala-masuk h2 { font-size: 1.25rem; }
+  .kepala-masuk p { display: block; margin-top: 4px; font-size: .86rem; }
   .catatan-aman { display: none; }
+  .kaki-hp { display: block; text-align: center; margin: 22px auto 0; font-size: .72rem; color: var(--redup); }
+}
+@keyframes naik { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Halaman masuk desktop: panel merek berpola + kartu formulir terangkat */
+.merek-form { display: none; }
+@media (min-width: 900px) {
+  .panel-merek {
+    justify-content: center;
+    background-image:
+      radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px),
+      radial-gradient(90% 60% at 100% 100%, rgba(205,154,51,.16), transparent 60%),
+      var(--gradasi-gelap);
+    background-size: 22px 22px, auto, auto;
+  }
+  .panel-merek::after { display: none; }
+  .panel-merek .tanda-air { right: -160px; bottom: -120px; width: 560px; opacity: .07; }
+  .panel-merek-isi { margin: auto 0; }
+  .panel-merek .kaki-merek { margin: 0; }
+  .fitur { gap: 12px; max-width: 460px; }
+  .fitur li { padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(4px); }
+  .fitur li > svg { padding: 9px; background: rgba(233,201,124,.12); border-color: rgba(233,201,124,.22); }
+  .panel-form {
+    background: var(--latar);
+    background-image: radial-gradient(60% 50% at 50% 0%, rgba(15,122,61,.06), transparent 70%);
+  }
+  .kartu-masuk {
+    max-width: 440px; padding: 36px 36px 26px; background: #fff; border: 1px solid var(--garis-2);
+    border-radius: 20px; box-shadow: 0 1px 2px rgba(17,26,22,.04), 0 20px 50px rgba(17,26,22,.08);
+  }
+  .merek-form { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--garis-2); }
+  .merek-form span { display: flex; flex-direction: column; line-height: 1.2; }
+  .merek-form b { font-size: .98rem; font-weight: 800; letter-spacing: -.02em; }
+  .merek-form small { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--hijau-tua); }
+  .kepala-masuk h2 { font-size: 1.5rem; }
+  .kaki-hp { display: none; }
+}
+.panel-merek .sub-judul { display: none; margin: 0 0 10px; font-size: 1.25rem; font-weight: 700; color: #fff; letter-spacing: -.01em; }
+@media (min-width: 900px) {
+  .panel-merek h1 { font-size: 3.2rem; margin: 20px 0 4px; letter-spacing: -.04em; }
+  .panel-merek .sub-judul { display: block; }
 }

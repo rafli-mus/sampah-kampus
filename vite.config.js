@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'logo-uimsya.png'],
       manifest: {
-        name: 'Sampah Kampus UIMSYA',
-        short_name: 'SampahKampus',
+        name: 'SiBersih UIMSYA',
+        short_name: 'SiBersih',
         description: 'Pendataan dan pelaporan sampah kampus Universitas KH. Mukhtar Syafaat (UIMSYA) Blokagung',
         lang: 'id',
         start_url: '/',

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { masukGoogle, kirimKode, verifikasiKode, masukSandi } from '../auth';
 import { terjemahGalat } from '../galat';
-import { LencanaLogo } from '../components/Logo';
+import Logo, { LencanaLogo, TandaAir } from '../components/Logo';
 import KakiMerek from '../components/KakiMerek';
 import { ScanLine, WifiOff, ChartColumn, Eye, EyeOff, Mail, KeyRound, TriangleAlert, CircleCheck, ArrowLeft, ShieldCheck } from 'lucide-react';
 
@@ -59,11 +59,13 @@ export default function Masuk({ onMasuk }) {
   return (
     <div className="halaman-masuk">
       <aside className="panel-merek">
+        <TandaAir />
         <div className="panel-merek-isi">
           <LencanaLogo ukuran={72} />
-          <p className="judul-hp"><b>Sampah Kampus</b><span>UIMSYA Blokagung</span></p>
+          <p className="judul-hp"><b>SiBersih</b><span>Kampus Bersih · UIMSYA</span></p>
           <p className="nama-kampus">Universitas KH. Mukhtar Syafaat<span>Blokagung · Banyuwangi</span></p>
-          <h1>Sistem Informasi Pengelolaan Sampah Kampus</h1>
+          <h1>SiBersih</h1>
+          <p className="sub-judul">Kampus bersih dimulai dari data yang rapi.</p>
           <p className="tagline">Pendataan, inspeksi, dan pelaporan sampah kampus yang rapi, cepat, dan transparan.</p>
           <ul className="fitur">
             <li><ScanLine /><span><b>Pindai QR</b>Setiap tempat sampah punya kode sendiri</span></li>
@@ -77,7 +79,7 @@ export default function Masuk({ onMasuk }) {
       <main className="panel-form">
         <div className="kartu-masuk">
           <div className="kepala-masuk">
-            <span className="logo-hp"><LencanaLogo ukuran={56} /></span>
+            <div className="merek-form"><Logo ukuran={36} alt="" /><span><b>SiBersih</b><small>Portal masuk</small></span></div>
             <h2>{tahap === 'kode' ? 'Masukkan kode' : tahap === 'sandi' ? 'Masuk dengan kata sandi' : 'Masuk ke akun Anda'}</h2>
             <p className="redup">{tahap === 'kode' ? 'Kode hanya berlaku beberapa menit.' : 'Gunakan akun Google atau email yang terdaftar.'}</p>
           </div>
@@ -130,6 +132,7 @@ export default function Masuk({ onMasuk }) {
             </p>
           )}
 
+          <p className="kaki-hp">© Universitas KH. Mukhtar Syafaat · Blokagung</p>
           <p className="catatan-aman"><ShieldCheck size={14} /> Akun petugas dan pengelola dibuat oleh admin kampus.</p>
         </div>
       </main>
