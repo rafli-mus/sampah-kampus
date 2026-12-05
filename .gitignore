@@ -6,3 +6,4 @@ qr/
 .env.supabase
 .vercel
 .env*
+supabase/.temp
