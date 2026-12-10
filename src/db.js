@@ -15,4 +15,7 @@ db.version(1).stores({
   timbulan_sampah: 'id, lokasi_id, tanggal, sinkron'
 });
 
+// v2: foto laporan yang menunggu diunggah (id = id laporan).
+db.version(2).stores({ foto_antrean: 'id' });
+
 export const TABEL_ANTREAN = ['inspeksi', 'laporan', 'survei_lokasi', 'timbulan_sampah'];

@@ -111,6 +111,7 @@ export function InfoTempat({ tempat }) {
       <div>
         <span className="nama">{tempat.lokasi?.nama}</span>
         <b>{tempat.kode_qr}</b>
+        {tempat.posisi && <span className="redup kecil">{tempat.posisi}</span>}
         <span className="redup kecil">
           {LABEL.jenisTempat[tempat.jenis]}{tempat.kategori ? ' · ' + LABEL.kategori[tempat.kategori] : ''}{tempat.berlabel ? ' · berlabel' : ''}
         </span>

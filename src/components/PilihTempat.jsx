@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Camera, Keyboard, Search, TriangleAlert } from 'lucide-react';
-import Pemindai from './Pemindai';
+// Pustaka pemindai kamera besar (±350 KB): dimuat hanya saat halaman pindai dibuka.
+const Pemindai = lazy(() => import('./Pemindai'));
 import { cariTempatByKode } from '../data';
 
 // Pindai QR atau ketik kode; mengembalikan tempat sampah beserta lokasinya.
@@ -26,7 +27,7 @@ export default function PilihTempat({ judul, onPilih }) {
       <div className="kepala-kartu"><Camera /><h2>{judul}</h2></div>
       {kamera ? (
         <div className="bingkai-pindai">
-          <Pemindai key={kunci} onHasil={cari} />
+          <Suspense fallback={<div className="area-pindai" />}><Pemindai key={kunci} onHasil={cari} /></Suspense>
           <span className="sudut kiri-atas" /><span className="sudut kanan-atas" /><span className="sudut kiri-bawah" /><span className="sudut kanan-bawah" />
           <span className="garis-pindai" />
           <span className="petunjuk-pindai">Arahkan ke stiker QR di tempat sampah</span>

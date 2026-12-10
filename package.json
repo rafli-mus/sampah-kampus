@@ -20,6 +20,7 @@
     "html5-qrcode": "^2.3.8",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.3.1",
@@ -28,7 +29,6 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
-    "qrcode": "^1.5.4",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"

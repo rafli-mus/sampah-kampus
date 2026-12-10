@@ -5,7 +5,7 @@ import {
   ScanLine, Megaphone, Scale, Database, Users, MapPin, ChartColumn, Inbox, ChevronRight, CalendarDays, Bell, Plus, Truck, Clock, Info as IkonInfo
 } from 'lucide-react';
 import { db } from '../db';
-import { STAF, PENGELOLA, HARI, LABEL, formatWaktu } from '../konstanta';
+import { STAF, PENGELOLA, HARI, LABEL, STATUS_TUTUP, formatWaktu } from '../konstanta';
 import { buatPengumuman } from '../data';
 import { useStatusSinkron } from '../components/StatusSinkron';
 import JudulHalaman from '../components/JudulHalaman';
@@ -28,7 +28,7 @@ export default function Beranda({ profil }) {
   const angka = useLiveQuery(async () => {
     const lap = (await db.laporan.toArray()).filter((l) => !l.deleted_at && (staf || l.pelapor_id === profil.id));
     return {
-      aktif: lap.filter((l) => l.status !== 'selesai').length,
+      aktif: lap.filter((l) => !STATUS_TUTUP.includes(l.status)).length,
       baru: lap.filter((l) => l.status === 'baru').length,
       selesai: lap.filter((l) => l.status === 'selesai').length,
       total: lap.length,

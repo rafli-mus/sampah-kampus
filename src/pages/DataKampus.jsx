@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Building2, Trash2, CalendarDays, Bell, Plus, Pencil, TriangleAlert, RefreshCw } from 'lucide-react';
-import { ISIAN, muat, simpan, hapus } from '../dataKampus';
+import { Database, Building2, Trash2, CalendarDays, Bell, Plus, Pencil, TriangleAlert, RefreshCw, QrCode, Printer, Download, LocateFixed } from 'lucide-react';
+import { ISIAN, muat, simpan, hapus, kodeQRBerikutnya } from '../dataKampus';
+import { gambarQR, unduhQR } from '../qr';
+import { cetakStiker } from '../cetakQR';
 import { LABEL, HARI, formatWaktu } from '../konstanta';
 import JudulHalaman from '../components/JudulHalaman';
 import Tabel, { AlatTabel } from '../components/Tabel';
@@ -20,6 +22,9 @@ export default function DataKampus() {
   const [galat, setGalat] = useState('');
   const [cari, setCari] = useState('');
   const [ubah, setUbah] = useState(null); // null | {} (baru) | baris
+  const [qr, setQr] = useState(null); // baris tempat sampah yang QR-nya dilihat
+  const [filterLokasi, setFilterLokasi] = useState('');
+  const [mencetak, setMencetak] = useState(false);
   const online = navigator.onLine;
 
   async function muatSemua() {
@@ -40,7 +45,16 @@ export default function DataKampus() {
 
   const tab = TAB.find((t) => t.tabel === aktif);
   const q = cari.trim().toLowerCase();
-  const baris = data[aktif]?.filter((b) => !q || JSON.stringify(b).toLowerCase().includes(q) || (b.lokasi_id && nama.lokasi[b.lokasi_id]?.toLowerCase().includes(q)));
+  const baris = data[aktif]?.filter((b) =>
+    (aktif !== 'tempat_sampah' || !filterLokasi || b.lokasi_id === filterLokasi) &&
+    (!q || JSON.stringify(b).toLowerCase().includes(q) || (b.lokasi_id && nama.lokasi[b.lokasi_id]?.toLowerCase().includes(q))));
+
+  async function cetak(daftar) {
+    setMencetak(true);
+    try { await cetakStiker(daftar.map((t) => ({ ...t, lokasi: nama.lokasi[t.lokasi_id] }))); }
+    catch (e) { alert(e.message); }
+    finally { setMencetak(false); }
+  }
 
   async function hapusBaris(b) {
     const label = b.nama || b.kode_qr || b.judul || `${HARI[b.hari]} ${b.jam?.slice(0, 5)}`;
@@ -50,8 +64,9 @@ export default function DataKampus() {
   }
 
   const aksi = {
-    kunci: 'aksi', label: 'Tindakan', lebar: 120, kelas: 'kanan', render: (b) => (
+    kunci: 'aksi', label: 'Tindakan', lebar: aktif === 'tempat_sampah' ? 160 : 120, kelas: 'kanan', render: (b) => (
       <span className="aksi-baris">
+        {aktif === 'tempat_sampah' && <button className="tombol-ikon" onClick={() => setQr(b)} aria-label="Lihat QR" title="Lihat / cetak QR"><QrCode /></button>}
         <button className="tombol-ikon" onClick={() => setUbah(b)} aria-label="Ubah" title="Ubah" disabled={!online}><Pencil /></button>
         <button className="tombol-ikon bahaya" onClick={() => hapusBaris(b)} aria-label="Hapus" title="Hapus" disabled={!online}><Trash2 /></button>
       </span>
@@ -68,7 +83,7 @@ export default function DataKampus() {
     ],
     tempat_sampah: [
       { kunci: 'kode_qr', label: 'Kode QR', render: (b) => <code>{b.kode_qr}</code> },
-      { kunci: 'lokasi', label: 'Lokasi', render: (b) => nama.lokasi[b.lokasi_id] || '–' },
+      { kunci: 'lokasi', label: 'Lokasi', render: (b) => <span className="sel-tumpuk"><span>{nama.lokasi[b.lokasi_id] || '–'}</span>{b.posisi && <small className="redup">{b.posisi}</small>}</span> },
       { kunci: 'jenis', label: 'Jenis', lebar: 160, render: (b) => LABEL.jenisTempat[b.jenis] + (b.kategori ? ` · ${LABEL.kategori[b.kategori]}` : '') },
       { kunci: 'kapasitas', label: 'Kapasitas', lebar: 110, render: (b) => b.kapasitas_liter ? b.kapasitas_liter + ' L' : '–' },
       { kunci: 'berlabel', label: 'Label', lebar: 100, render: (b) => <span className={'status ' + (b.berlabel ? 'aktif' : 'nonaktif')}>{b.berlabel ? 'Ada' : 'Belum'}</span> },
@@ -91,6 +106,11 @@ export default function DataKampus() {
     <div>
       <JudulHalaman Ikon={Database} judul="Data kampus" ket="Kelola lokasi, tempat sampah, jadwal angkut, dan pengumuman">
         <button className="tombol garis kecil" onClick={muatSemua} aria-label="Muat ulang"><RefreshCw /></button>
+        {aktif === 'tempat_sampah' && (
+          <button className="tombol garis kecil" onClick={() => cetak(baris || [])} disabled={mencetak || !baris?.length}>
+            {mencetak ? <span className="putar gelap" /> : <Printer />} Cetak QR{baris?.length ? ` (${baris.length})` : ''}
+          </button>
+        )}
         <button className="tombol kecil" onClick={() => setUbah({})} disabled={!online}><Plus /> Tambah {tab.tunggal}</button>
       </JudulHalaman>
 
@@ -105,7 +125,14 @@ export default function DataKampus() {
       </div>
 
       <section className="kartu">
-        <AlatTabel cari={cari} setCari={setCari} placeholder={'Cari ' + tab.label.toLowerCase()} />
+        <AlatTabel cari={cari} setCari={setCari} placeholder={'Cari ' + tab.label.toLowerCase()}>
+          {aktif === 'tempat_sampah' && (
+            <select value={filterLokasi} onChange={(e) => setFilterLokasi(e.target.value)} aria-label="Saring lokasi">
+              <option value="">Semua lokasi</option>
+              {(data.lokasi || []).map((l) => <option key={l.id} value={l.id}>{l.nama}</option>)}
+            </select>
+          )}
+        </AlatTabel>
         <Tabel
           baris={galat ? [] : baris}
           kolom={KOLOM[aktif]}
@@ -113,6 +140,7 @@ export default function DataKampus() {
         />
       </section>
 
+      <DialogQR tempat={qr} lokasi={qr && nama.lokasi[qr.lokasi_id]} onTutup={() => setQr(null)} onCetak={() => cetak([qr])} />
       <DialogUbah tabel={aktif} tab={tab} baris={ubah} data={data} onTutup={() => setUbah(null)} onSelesai={() => { setUbah(null); muatSemua(); }} />
     </div>
   );
@@ -134,7 +162,33 @@ function DialogUbah({ tabel, tab, baris, data, onTutup, onSelesai }) {
     setNilai(awal); setGalat('');
   }, [baris, tabel]);
 
-  const set = (k) => (e) => setNilai((n) => ({ ...n, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const set = (k) => (e) => {
+    const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setNilai((n) => {
+      const hasil = { ...n, [k]: v };
+      // Tempat sampah baru: usulkan kode QR dari lokasi bila kode belum diisi sendiri
+      if (tabel === 'tempat_sampah' && baru && k === 'lokasi_id' && (!n.kode_qr || n.kode_qr === n._kodeOtomatis)) {
+        const lok = (data.lokasi || []).find((l) => l.id === v);
+        const kode = lok ? kodeQRBerikutnya(lok.kode, (data.tempat_sampah || []).map((t) => t.kode_qr)) : '';
+        hasil.kode_qr = kode; hasil._kodeOtomatis = kode;
+      }
+      return hasil;
+    });
+  };
+
+  const [cariGPS, setCariGPS] = useState(false);
+  function pakaiLokasiSaya() {
+    if (!navigator.geolocation) return setGalat('Perangkat ini tidak mendukung GPS.');
+    setCariGPS(true); setGalat('');
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setNilai((n) => ({ ...n, latitude: p.coords.latitude.toFixed(6), longitude: p.coords.longitude.toFixed(6) }));
+        setCariGPS(false);
+      },
+      () => { setGalat('Lokasi tidak didapat. Izinkan akses lokasi lalu coba lagi.'); setCariGPS(false); },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  }
 
   async function kirim(e) {
     e.preventDefault();
@@ -150,6 +204,11 @@ function DialogUbah({ tabel, tab, baris, data, onTutup, onSelesai }) {
         <div className="grid-form dua">
           {ISIAN[tabel].map((f) => <Isian key={f.kunci} f={f} nilai={nilai[f.kunci]} set={set(f.kunci)} data={data} />)}
         </div>
+        {tabel === 'lokasi' && (
+          <button type="button" className="tombol garis kecil" onClick={pakaiLokasiSaya} disabled={cariGPS}>
+            {cariGPS ? <span className="putar gelap" /> : <LocateFixed />} Pakai lokasi saya saat ini
+          </button>
+        )}
         {galat && <p className="peringatan"><TriangleAlert /><span>{galat}</span></p>}
         <div className="baris-tombol">
           <button type="button" className="tombol garis" onClick={onTutup}>Batal</button>
@@ -199,4 +258,30 @@ function Isian({ f, nilai, set, data }) {
   }
   const lebar = ['paragraf'].includes(f.tipe) || f.kunci === 'nama' || f.kunci === 'judul' || f.kunci === 'keterangan';
   return <label className={lebar ? 'penuh' : ''}>{label}{input}</label>;
+}
+
+function DialogQR({ tempat, lokasi, onTutup, onCetak }) {
+  const [src, setSrc] = useState('');
+  const [galat, setGalat] = useState('');
+  useEffect(() => {
+    if (!tempat) return;
+    let batal = false;
+    setSrc(''); setGalat('');
+    gambarQR(tempat.kode_qr, 800).then((u) => { if (!batal) setSrc(u); }).catch((e) => { if (!batal) setGalat(e.message); });
+    return () => { batal = true; };
+  }, [tempat]);
+
+  return (
+    <Dialog buka={Boolean(tempat)} onTutup={onTutup} judul="QR tempat sampah" ket={[lokasi, tempat?.posisi].filter(Boolean).join(' · ')} lebar={440}>
+      <div className="pratinjau-qr">
+        {src ? <img src={src} alt={'QR ' + tempat?.kode_qr} /> : !galat && <span className="skeleton" />}
+        <code>{tempat?.kode_qr}</code>
+      </div>
+      {galat && <p className="peringatan"><TriangleAlert /><span>{galat}</span></p>}
+      <div className="baris-tombol">
+        <button type="button" className="tombol garis" onClick={() => unduhQR(tempat.kode_qr).catch((e) => alert(e.message))} disabled={!src}><Download /> Unduh PNG</button>
+        <button type="button" className="tombol" onClick={() => { onTutup(); onCetak(); }} disabled={!src}><Printer /> Cetak stiker</button>
+      </div>
+    </Dialog>
+  );
 }

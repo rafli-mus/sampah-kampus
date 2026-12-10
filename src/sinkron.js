@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import { db, TABEL_ANTREAN } from './db';
 import { STAF } from './konstanta';
 import { profilLokal } from './auth';
+import { unggahFotoAntrean } from './foto';
 
 // ---------- Status sinkron yang bisa dipantau komponen ----------
 let status = { online: navigator.onLine, tertunda: 0, berjalan: false, terakhir: null, galat: null };
@@ -36,8 +37,11 @@ export async function simpanLokal(tabel, baris) {
 
 // ---------- Kirim antrean ----------
 async function kirimAntrean() {
+  // Foto dulu: laporan baru dikirim setelah fotonya ada di server
+  const { tertahan, galat } = await unggahFotoAntrean();
   for (const tabel of TABEL_ANTREAN) {
-    const belum = await db[tabel].where('sinkron').equals(0).toArray();
+    const belum = (await db[tabel].where('sinkron').equals(0).toArray())
+      .filter((b) => tabel !== 'laporan' || !tertahan.has(b.id));
     if (belum.length === 0) continue;
     // Buang kolom khusus lokal sebelum dikirim
     const kirim = belum.map(({ sinkron, ...baris }) => baris);
@@ -47,6 +51,7 @@ async function kirimAntrean() {
     if (error) throw new Error('Gagal mengirim ' + tabel + ': ' + error.message);
     await db[tabel].where('id').anyOf(belum.map((b) => b.id)).modify({ sinkron: 1 });
   }
+  if (galat) throw new Error(galat);
 }
 
 // ---------- Unduh data rujukan agar pindai QR jalan tanpa internet ----------

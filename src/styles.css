@@ -834,3 +834,53 @@ legend { font-weight: 650; font-size: .9rem; margin-bottom: 8px; color: var(--te
 /* Di dalam iframe (demo portofolio): scrollbar disembunyikan, gulir tetap jalan */
 html.dalam-bingkai, html.dalam-bingkai * { scrollbar-width: none; }
 html.dalam-bingkai ::-webkit-scrollbar { display: none; }
+
+/* ---------- Status ditolak ---------- */
+.status.ditolak { background: #eef1f3; color: #55636b; }
+
+/* ---------- Pemutar di tombol bergaris (latar terang) ---------- */
+.putar.gelap { border-color: rgba(15, 103, 53, .25); border-top-color: var(--hijau-tua); }
+
+/* ---------- Foto laporan ---------- */
+.isian-foto { margin: 14px 0; }
+.label-foto { display: block; font-weight: 650; font-size: .9rem; color: var(--teks-2); margin-bottom: 7px; }
+.ambil-foto { margin: 0; display: inline-flex; cursor: pointer; }
+.pratinjau-foto { position: relative; display: inline-block; max-width: 100%; }
+.pratinjau-foto img { display: block; max-width: 100%; max-height: 260px; border-radius: var(--radius-kecil); border: 1px solid var(--garis); }
+.pratinjau-foto .tombol-ikon { position: absolute; top: 8px; right: 8px; background: rgba(255, 255, 255, .92); box-shadow: var(--bayang); }
+.tautan-foto { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--biru); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.tautan-foto:hover { text-decoration: underline; }
+.catatan-petugas { display: flex; align-items: flex-start; gap: 5px; margin-top: 5px; padding: 6px 9px; border-radius: 8px; background: var(--hijau-sangat-muda); color: var(--hijau-tua); font-size: .78rem; font-weight: 600; }
+.catatan-petugas svg { flex-shrink: 0; margin-top: 2px; }
+.foto-laporan { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-kecil); background: #f0f2f1; }
+
+/* ---------- QR tempat sampah ---------- */
+.alat-kanan select { width: auto; min-width: 180px; margin: 0; }
+.pratinjau-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+.pratinjau-qr img, .pratinjau-qr .skeleton { width: min(300px, 100%); aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--garis); }
+.pratinjau-qr code { font-weight: 700; color: var(--hijau-tua); background: var(--hijau-muda); padding: 3px 10px; border-radius: 6px; }
+
+/* ---------- Lembar cetak stiker QR (hanya tampil saat mencetak) ---------- */
+#area-cetak { display: none; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body.cetak-qr > *:not(#area-cetak) { display: none !important; }
+  body.cetak-qr { background: #fff; }
+  body.cetak-qr #area-cetak {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm;
+    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #10201a;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  #area-cetak .stiker { border: 1.5px solid #0f6735; border-radius: 4mm; overflow: hidden; text-align: center; break-inside: avoid; display: flex; flex-direction: column; align-items: center; background: #fff; }
+  #area-cetak header { display: flex; align-items: center; gap: 2.5mm; width: 100%; padding: 2.5mm 3mm; background: #0a5029; color: #fff; text-align: left; border-bottom: 1.2mm solid #cd9a33; }
+  #area-cetak header img { width: 9mm; height: 9mm; object-fit: contain; background: #fff; border-radius: 50%; padding: .8mm; }
+  #area-cetak header span { display: flex; flex-direction: column; line-height: 1.15; }
+  #area-cetak header b { font-size: 10pt; }
+  #area-cetak header small { font-size: 5.6pt; letter-spacing: .06em; text-transform: uppercase; color: #f0d595; font-weight: 700; }
+  #area-cetak .qr { width: 42mm; height: 42mm; margin: 3mm 0 1.5mm; }
+  #area-cetak code { font-family: ui-monospace, Menlo, monospace; font-size: 8.5pt; font-weight: 700; color: #0f6735; background: #e6f4ec; padding: .6mm 2mm; border-radius: 1.5mm; }
+  #area-cetak .lokasi { font-size: 8pt; color: #3c4a43; margin-top: 1mm; font-weight: 700; }
+  #area-cetak .posisi { font-size: 7pt; color: #66736d; margin-top: .5mm; padding: 0 2mm; }
+  #area-cetak footer { width: 100%; margin-top: auto; padding: 2mm; font-size: 6.5pt; color: #3c4a43; background: #f2faf5; border-top: 1px solid #e2e8e4; }
+  #area-cetak footer b { color: #0f6735; }
+}

@@ -4,7 +4,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Lege
 import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { muatDashboard, unduhCSV } from '../data';
-import { LABEL } from '../konstanta';
+import { LABEL, STATUS_TUTUP } from '../konstanta';
 import { SkeletonDashboard } from '../components/Skeleton';
 import JudulHalaman from '../components/JudulHalaman';
 import {
@@ -216,8 +216,8 @@ function hitung(d, rentangMinggu) {
   const belumDiinspeksi = Math.max(0, tempatAktif.length - d.inspeksiTerbaru.length);
 
   // Laporan
-  const lap = { baru: 0, diproses: 0, selesai: 0 };
-  d.laporan.forEach((l) => { lap[l.status]++; });
+  const lap = { baru: 0, diproses: 0, selesai: 0, ditolak: 0 };
+  d.laporan.forEach((l) => { if (l.status in lap) lap[l.status]++; });
   const durasi = d.laporan.filter((l) => l.status === 'selesai' && l.selesai_pada)
     .map((l) => (new Date(l.selesai_pada) - new Date(l.waktu)) / 3600000);
   const rataJam = durasi.length ? Math.round(durasi.reduce((a, b) => a + b, 0) / durasi.length) : null;
@@ -245,7 +245,7 @@ function hitung(d, rentangMinggu) {
 
   // Peta: status terburuk per lokasi
   const aktifPerLokasi = {};
-  d.laporan.filter((l) => l.status !== 'selesai').forEach((l) => { aktifPerLokasi[l.lokasi_id] = (aktifPerLokasi[l.lokasi_id] || 0) + 1; });
+  d.laporan.filter((l) => !STATUS_TUTUP.includes(l.status)).forEach((l) => { aktifPerLokasi[l.lokasi_id] = (aktifPerLokasi[l.lokasi_id] || 0) + 1; });
   const titik = d.lokasi.filter((l) => l.latitude && l.longitude && !l.deleted_at).map((l) => {
     const ins = d.inspeksiTerbaru.filter((i) => i.lokasi_id === l.id);
     const masalah = ins.filter((i) => i.kondisi !== 'baik').length;

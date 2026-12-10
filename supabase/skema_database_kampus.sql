@@ -13,7 +13,7 @@ create type jenis_tempat    as enum ('terbuka','tertutup','terpilah');
 create type kategori_sampah as enum ('organik','anorganik','kertas','plastik','b3','residu');
 create type kondisi_tempat  as enum ('baik','rusak','bocor','hilang');
 create type jenis_masalah   as enum ('penuh','rusak','berserakan','salah_pilah','lainnya');
-create type status_laporan  as enum ('baru','diproses','selesai');
+create type status_laporan  as enum ('baru','diproses','selesai','ditolak');
 
 -- ---------- Fungsi updated_at otomatis ----------
 create or replace function public.set_updated_at()
@@ -67,6 +67,7 @@ create table tempat_sampah (
   kategori         kategori_sampah,           -- null bila tidak terpilah
   berlabel         boolean not null default false,
   kapasitas_liter  integer check (kapasitas_liter > 0),
+  posisi           text,                      -- mis. 'Samping tangga lantai 2'
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now(),
   deleted_at       timestamptz
@@ -135,7 +136,9 @@ create table laporan (
   waktu             timestamptz not null default now(),
   jenis_masalah     jenis_masalah not null,
   catatan           text,
+  foto_url          text,                     -- jalur di bucket foto-laporan
   status            status_laporan not null default 'baru',
+  catatan_petugas   text,
   ditangani_oleh    uuid references profil(id),
   selesai_pada      timestamptz,
   created_at        timestamptz not null default now(),

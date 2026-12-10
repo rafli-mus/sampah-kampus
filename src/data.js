@@ -48,12 +48,15 @@ export async function muatDashboard() {
 }
 
 // Ubah status laporan (pengelola). Butuh internet.
-export async function ubahStatusLaporan(id, status, penggunaId) {
+// `catatan`: catatan tindak lanjut untuk pelapor (wajib bila ditolak).
+export async function ubahStatusLaporan(id, status, penggunaId, catatan) {
+  if (status === 'ditolak' && !catatan?.trim()) throw new Error('Tulis alasan penolakan.');
   const ubah = {
     status,
     ditangani_oleh: penggunaId,
-    selesai_pada: status === 'selesai' ? new Date().toISOString() : null
+    selesai_pada: status === 'selesai' || status === 'ditolak' ? new Date().toISOString() : null
   };
+  if (catatan !== undefined) ubah.catatan_petugas = catatan.trim() || null;
   const { error } = await supabase.from('laporan').update(ubah).eq('id', id);
   if (error) throw error;
   await db.laporan.update(id, ubah);

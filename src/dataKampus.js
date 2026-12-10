@@ -21,6 +21,7 @@ export const ISIAN = {
     { kunci: 'lokasi_id', label: 'Lokasi', tipe: 'rujukan', tabel: 'lokasi', wajib: true },
     { kunci: 'jenis', label: 'Jenis', tipe: 'pilih', pilihan: 'jenisTempat', wajib: true },
     { kunci: 'kategori', label: 'Kategori (bila terpilah)', tipe: 'pilih', pilihan: 'kategori' },
+    { kunci: 'posisi', label: 'Posisi pemasangan / stiker', tipe: 'teks', contoh: 'Samping tangga lantai 2' },
     { kunci: 'kapasitas_liter', label: 'Kapasitas (liter)', tipe: 'bulat' },
     { kunci: 'berlabel', label: 'Sudah berlabel', tipe: 'ya_tidak' }
   ],
@@ -51,6 +52,20 @@ export function siapkanBaris(tabel, nilai) {
     else baris[f.kunci] = teks;
   }
   return baris;
+}
+
+// Kode QR berikutnya untuk lokasi: KAMPUS-<kode lokasi>-001, -002, ...
+// `terpakai`: kode_qr yang sudah ada. Bila bentrok dengan baris terhapus, server menolak dan admin bisa mengganti kode.
+export function kodeQRBerikutnya(kodeLokasi, terpakai) {
+  const awalan = `KAMPUS-${String(kodeLokasi).trim().toUpperCase()}-`;
+  const ada = new Set(terpakai.map((k) => String(k).toUpperCase()));
+  let n = 1;
+  for (const k of ada) {
+    if (!k.startsWith(awalan)) continue;
+    const angka = Number(k.slice(awalan.length));
+    if (Number.isInteger(angka) && angka >= n) n = angka + 1;
+  }
+  return awalan + String(n).padStart(3, '0');
 }
 
 function periksaOnline() {

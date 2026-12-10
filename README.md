@@ -27,6 +27,7 @@ supabase/
   keamanan_rls.sql            Row Level Security per peran (sudah diuji)
   data_awal.sql               data contoh lokasi & tempat sampah
   migrasi_2026_12_05.sql      nama profil dari akun Google
+  migrasi_2026_12_10.sql      foto laporan, status ditolak, posisi stiker QR
   functions/kelola-pengguna/  Edge Function admin (index.ts + aturan.js)
 src/
   supabase.js  db.js  auth.js  sinkron.js  data.js  dataKampus.js  pengguna.js  menu.js  galat.js  dataContoh.js
@@ -48,7 +49,7 @@ npm test               # tes unit (Vitest)
 
 ## Setup Supabase (sekali)
 
-1. **Database.** Di **SQL Editor**, jalankan berurutan: `skema_database_kampus.sql`, `keamanan_rls.sql`, `data_awal.sql` (opsional), lalu `migrasi_2026_12_05.sql`.
+1. **Database.** Di **SQL Editor**, jalankan berurutan: `skema_database_kampus.sql`, `keamanan_rls.sql`, `data_awal.sql` (opsional), lalu `migrasi_2026_12_05.sql` dan `migrasi_2026_12_10.sql`.
 2. **Edge Function.** **Edge Functions > Deploy a new function > Via editor**, beri nama `kelola-pengguna`. Isi `index.ts` dan tambahkan file `aturan.js` dari `supabase/functions/kelola-pengguna/`, lalu **Deploy**. Tanpa ini, halaman **Pengguna** menampilkan "Fungsi kelola-pengguna belum di-deploy".
 3. **Login Google.**
    - Google Cloud Console > APIs & Services > Credentials > **Create OAuth client ID** (Web application).
