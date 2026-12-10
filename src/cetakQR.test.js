@@ -3,15 +3,11 @@ import { htmlStiker } from './cetakQR';
 import { kotakLogo } from './qr';
 
 describe('htmlStiker', () => {
-  it('menampilkan kode, lokasi, posisi dan meloloskan karakter HTML', () => {
-    const html = htmlStiker([{ kode_qr: 'KAMPUS-A-001', lokasi: 'Kantin <utama>', posisi: 'Dekat "pintu"' }], ['data:image/png;base64,x']);
-    expect(html).toContain('KAMPUS-A-001');
-    expect(html).toContain('Kantin &lt;utama&gt;');
-    expect(html).toContain('Dekat &quot;pintu&quot;');
-    expect(html).not.toContain('<utama>');
-  });
-  it('tanpa posisi tidak membuat baris kosong', () => {
-    expect(htmlStiker([{ kode_qr: 'K', lokasi: 'L' }], ['x'])).not.toContain('class="posisi"');
+  it('satu stiker per kode, hanya gambar QR, alt diloloskan', () => {
+    const html = htmlStiker([{ kode_qr: 'A<1>' }, { kode_qr: 'B' }], ['x', 'y']);
+    expect(html.match(/class="stiker"/g)).toHaveLength(2);
+    expect(html).toContain('alt="QR A&lt;1&gt;"');
+    expect(html).not.toMatch(/<header|<footer|<code/);
   });
 });
 

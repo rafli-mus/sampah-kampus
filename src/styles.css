@@ -860,27 +860,17 @@ html.dalam-bingkai ::-webkit-scrollbar { display: none; }
 .pratinjau-qr img, .pratinjau-qr .skeleton { width: min(300px, 100%); aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--garis); }
 .pratinjau-qr code { font-weight: 700; color: var(--hijau-tua); background: var(--hijau-muda); padding: 3px 10px; border-radius: 6px; }
 
-/* ---------- Lembar cetak stiker QR (hanya tampil saat mencetak) ---------- */
+/* ---------- Lembar cetak stiker QR: 2 per A4, hanya QR berlogo ---------- */
 #area-cetak { display: none; }
 @media print {
-  @page { size: A4; margin: 10mm; }
+  @page { size: A4 portrait; margin: 8mm; }
   body.cetak-qr > *:not(#area-cetak) { display: none !important; }
   body.cetak-qr { background: #fff; }
-  body.cetak-qr #area-cetak {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm;
-    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif; color: #10201a;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-  }
-  #area-cetak .stiker { border: 1.5px solid #0f6735; border-radius: 4mm; overflow: hidden; text-align: center; break-inside: avoid; display: flex; flex-direction: column; align-items: center; background: #fff; }
-  #area-cetak header { display: flex; align-items: center; gap: 2.5mm; width: 100%; padding: 2.5mm 3mm; background: #0a5029; color: #fff; text-align: left; border-bottom: 1.2mm solid #cd9a33; }
-  #area-cetak header img { width: 9mm; height: 9mm; object-fit: contain; background: #fff; border-radius: 50%; padding: .8mm; }
-  #area-cetak header span { display: flex; flex-direction: column; line-height: 1.15; }
-  #area-cetak header b { font-size: 10pt; }
-  #area-cetak header small { font-size: 5.6pt; letter-spacing: .06em; text-transform: uppercase; color: #f0d595; font-weight: 700; }
-  #area-cetak .qr { width: 42mm; height: 42mm; margin: 3mm 0 1.5mm; }
-  #area-cetak code { font-family: ui-monospace, Menlo, monospace; font-size: 8.5pt; font-weight: 700; color: #0f6735; background: #e6f4ec; padding: .6mm 2mm; border-radius: 1.5mm; }
-  #area-cetak .lokasi { font-size: 8pt; color: #3c4a43; margin-top: 1mm; font-weight: 700; }
-  #area-cetak .posisi { font-size: 7pt; color: #66736d; margin-top: .5mm; padding: 0 2mm; }
-  #area-cetak footer { width: 100%; margin-top: auto; padding: 2mm; font-size: 6.5pt; color: #3c4a43; background: #f2faf5; border-top: 1px solid #e2e8e4; }
-  #area-cetak footer b { color: #0f6735; }
+  body.cetak-qr #area-cetak { display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Tinggi area cetak 281 mm: dua bagian 140 mm, dipisah garis gunting */
+  #area-cetak .stiker { height: 140mm; display: flex; align-items: center; justify-content: center; break-inside: avoid; }
+  #area-cetak .stiker:nth-child(odd) { border-bottom: .3mm dashed #b8c2bd; }
+  #area-cetak .stiker:nth-child(even) { break-after: page; }
+  #area-cetak .stiker:last-child { break-after: auto; }
+  #area-cetak .qr { width: 125mm; height: 125mm; }
 }
