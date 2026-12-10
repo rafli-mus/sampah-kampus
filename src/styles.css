@@ -881,8 +881,8 @@ html.dalam-bingkai ::-webkit-scrollbar { display: none; }
 .kartu-qr.aktif { border-color: var(--hijau-terang); background: var(--hijau-sangat-muda); }
 .kartu-qr code { font-size: .74rem; font-weight: 700; color: var(--hijau-tua); background: var(--hijau-muda); padding: 2px 7px; border-radius: 6px; margin-top: 4px; word-break: break-all; }
 .kartu-qr small { font-size: .74rem; }
+/* Tombol PNG selalu di dasar kartu agar sejajar antar kartu */
 .kartu-qr .tombol { margin-top: auto; }
-.kartu-qr small + .tombol, .kartu-qr span + .tombol { margin-top: auto; }
 .kartu-qr > :nth-last-child(2) { margin-bottom: 6px; }
 .centang-qr { position: relative; margin: 0; width: 100%; cursor: pointer; }
 .centang-qr img, .centang-qr .skeleton { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; }
