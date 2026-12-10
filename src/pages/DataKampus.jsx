@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Database, Building2, Trash2, CalendarDays, Bell, Plus, Pencil, TriangleAlert, RefreshCw, QrCode, Printer, Download, LocateFixed } from 'lucide-react';
 import { ISIAN, muat, simpan, hapus, kodeQRBerikutnya } from '../dataKampus';
 import { gambarQR, unduhQR } from '../qr';
@@ -106,11 +107,7 @@ export default function DataKampus() {
     <div>
       <JudulHalaman Ikon={Database} judul="Data kampus" ket="Kelola lokasi, tempat sampah, jadwal angkut, dan pengumuman">
         <button className="tombol garis kecil" onClick={muatSemua} aria-label="Muat ulang"><RefreshCw /></button>
-        {aktif === 'tempat_sampah' && (
-          <button className="tombol garis kecil" onClick={() => cetak(baris || [])} disabled={mencetak || !baris?.length}>
-            {mencetak ? <span className="putar gelap" /> : <Printer />} Cetak QR{baris?.length ? ` (${baris.length})` : ''}
-          </button>
-        )}
+        {aktif === 'tempat_sampah' && <Link to="/qr" className="tombol garis kecil"><Printer /> Cetak QR</Link>}
         <button className="tombol kecil" onClick={() => setUbah({})} disabled={!online}><Plus /> Tambah {tab.tunggal}</button>
       </JudulHalaman>
 

@@ -1,5 +1,5 @@
 // Menu navigasi per peran. Dipakai sidebar (desktop/tablet) dan menu bawah (HP).
-import { House, Inbox, ScanLine, Megaphone, CalendarDays, Scale, ClipboardList, ChartColumn, Database, Users, Settings } from 'lucide-react';
+import { House, Inbox, ScanLine, Megaphone, CalendarDays, Scale, ClipboardList, ChartColumn, Database, QrCode, Users, Settings } from 'lucide-react';
 import { STAF, PENGELOLA } from './konstanta';
 
 export function menuUntuk(peran) {
@@ -30,6 +30,7 @@ export function menuUntuk(peran) {
     item: [
       { ke: '/dashboard', label: 'Dashboard', ikon: ChartColumn },
       { ke: '/data', label: 'Data kampus', ikon: Database },
+      { ke: '/qr', label: 'QR tempat sampah', ikon: QrCode },
       ...(peran === 'admin' ? [{ ke: '/pengguna', label: 'Pengguna', ikon: Users }] : [])
     ]
   });

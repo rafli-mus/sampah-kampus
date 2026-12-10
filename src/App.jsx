@@ -23,6 +23,7 @@ import Pengaturan from './pages/Pengaturan';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const DataKampus = lazy(() => import('./pages/DataKampus'));
 const Pengguna = lazy(() => import('./pages/Pengguna'));
+const KodeQR = lazy(() => import('./pages/KodeQR'));
 
 export default function App() {
   const [profil, setProfil] = useState(profilLokal);
@@ -90,6 +91,7 @@ function Rute({ profil, setProfil }) {
         {staf && <Route path="/survei" element={halaman(Survei)} />}
         {pengelola && <Route path="/dashboard" element={<Suspense fallback={<SkeletonDashboard />}><Dashboard /></Suspense>} />}
         {pengelola && <Route path="/data" element={<Suspense fallback={<SkeletonDashboard />}><DataKampus /></Suspense>} />}
+        {pengelola && <Route path="/qr" element={<Suspense fallback={<SkeletonDashboard />}><KodeQR /></Suspense>} />}
         {admin && <Route path="/pengguna" element={<Suspense fallback={<SkeletonDashboard />}><Pengguna profil={profil} /></Suspense>} />}
         <Route path="/pengaturan" element={<Pengaturan profil={profil} onUbah={setProfil} onKeluar={() => setProfil(null)} />} />
         <Route path="*" element={<Navigate to="/" replace />} />

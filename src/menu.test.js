@@ -13,7 +13,12 @@ describe('menuUntuk', () => {
   it('pengelola bisa mengelola data kampus tapi bukan pengguna', () => {
     expect(ke('pengelola')).toContain('/data');
     expect(ke('pengelola')).toContain('/dashboard');
+    expect(ke('pengelola')).toContain('/qr');
+    expect(ke('pengelola').indexOf('/qr')).toBe(ke('pengelola').indexOf('/data') + 1);
     expect(ke('pengelola')).not.toContain('/pengguna');
+  });
+  it('petugas tidak mendapat menu QR', () => {
+    expect(ke('petugas')).not.toContain('/qr');
   });
   it('admin bisa mengelola pengguna', () => {
     expect(ke('admin')).toContain('/pengguna');

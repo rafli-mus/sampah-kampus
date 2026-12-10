@@ -874,3 +874,16 @@ html.dalam-bingkai ::-webkit-scrollbar { display: none; }
   #area-cetak .stiker:last-child { break-after: auto; }
   #area-cetak .qr { width: 125mm; height: 125mm; }
 }
+
+/* ---------- Halaman QR tempat sampah ---------- */
+.grid-qr { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+.kartu-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border: 1.5px solid var(--garis); border-radius: var(--radius); background: #fff; text-align: center; transition: border-color .15s, background .15s; }
+.kartu-qr.aktif { border-color: var(--hijau-terang); background: var(--hijau-sangat-muda); }
+.kartu-qr code { font-size: .74rem; font-weight: 700; color: var(--hijau-tua); background: var(--hijau-muda); padding: 2px 7px; border-radius: 6px; margin-top: 4px; word-break: break-all; }
+.kartu-qr small { font-size: .74rem; }
+.kartu-qr .tombol { margin-top: auto; }
+.kartu-qr small + .tombol, .kartu-qr span + .tombol { margin-top: auto; }
+.kartu-qr > :nth-last-child(2) { margin-bottom: 6px; }
+.centang-qr { position: relative; margin: 0; width: 100%; cursor: pointer; }
+.centang-qr img, .centang-qr .skeleton { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; }
+.centang-qr input { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; margin: 0; accent-color: var(--hijau); cursor: pointer; }
