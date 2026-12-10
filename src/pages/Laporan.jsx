@@ -68,7 +68,7 @@ export default function Laporan({ profil }) {
                 {l.sinkron === 0 && <small className="tunda"><CloudUpload size={13} /> menunggu sinkron</small>}</span>
             ) },
             { kunci: 'status', label: 'Status', lebar: 120, render: (l) => <span className={'status ' + l.status}>{LABEL.status[l.status]}</span> },
-            ...(pengelola ? [{ kunci: 'aksi', label: 'Tindakan', lebar: 260, kelas: 'kanan', render: (l) => (
+            ...(pengelola ? [{ kunci: 'aksi', label: 'Tindakan', lebar: 290, kelas: 'kanan', render: (l) => (
               !STATUS_TUTUP.includes(l.status) && l.sinkron !== 0 ? (
                 <span className="aksi-baris">
                   {l.status === 'baru' && <button className="tombol garis kecil" onClick={() => ubah(l.id, 'diproses')}><Play /> Proses</button>}
