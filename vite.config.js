@@ -35,6 +35,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Halaman statis publik (dibaca juga oleh Google), jangan diganti aplikasi
+        navigateFallbackDenylist: [/^\/privasi/, /^\/ketentuan/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [{
           // Simpan potongan peta yang pernah dibuka agar tetap tampil saat offline

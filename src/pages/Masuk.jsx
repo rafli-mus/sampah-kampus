@@ -133,6 +133,7 @@ export default function Masuk({ onMasuk }) {
           )}
 
           <p className="kaki-hp">© Universitas KH. Mukhtar Syafaat · Blokagung</p>
+          <p className="tautan-hukum"><a href="/privasi">Kebijakan Privasi</a> · <a href="/ketentuan">Ketentuan Layanan</a></p>
           <p className="catatan-aman"><ShieldCheck size={14} /> Akun petugas dan pengelola dibuat oleh admin kampus.</p>
         </div>
       </main>

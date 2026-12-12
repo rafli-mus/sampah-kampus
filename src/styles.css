@@ -394,6 +394,9 @@ legend { font-weight: 650; font-size: .9rem; margin-bottom: 8px; color: var(--te
 .kaki-merek span { display: flex; flex-direction: column; font-size: .72rem; line-height: 1.35; }
 .kaki-merek b { color: var(--teks-2); font-size: .76rem; }
 
+.tautan-hukum { text-align: center; font-size: .78rem; color: var(--redup); margin: 14px 0 0; }
+.tautan-hukum a { color: var(--redup); }
+
 /* ---------- Beranda ---------- */
 .hero {
   position: relative; overflow: hidden; color: #fff; background: var(--gradasi-gelap);

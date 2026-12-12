@@ -68,6 +68,7 @@ export default function Pengaturan({ profil, onUbah, onKeluar }) {
       <div className="baris-tombol">
         <button className="tombol bahaya" onClick={prosesKeluar}><LogOut /> Keluar</button>
       </div>
+      <p className="tautan-hukum"><a href="/privasi">Kebijakan Privasi</a> · <a href="/ketentuan">Ketentuan Layanan</a></p>
       <KakiMerek versi="1.1" />
     </div>
   );
